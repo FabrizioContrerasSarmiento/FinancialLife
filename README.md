@@ -1,3 +1,72 @@
+# FinLife UMAI
+
+Tu dinero. Tu plan. Tu futuro. Proyecto académico de educación financiera para Latinoamérica.
+
+## Fase 0
+
+Portada responsive basada en una identidad naranja, azul y blanco. Solo presentación: sin login, ABM, calculadoras ni dashboard; sin conexiones a servicios ni deploy.
+
+## Stack
+
+- Next.js 16 con App Router, TypeScript y estructura `src/`.
+- React 19, Tailwind CSS 4 y ESLint.
+- Firebase SDK instalado; Firebase Authentication (email/password y Google) y Cloud Firestore previstos para próximas fases.
+- Firebase Security Rules con denegación por defecto.
+- Vercel como destino de deploy futuro, sin vincular ni desplegar.
+
+## Instalación e inicio
+
+Requiere Node.js 20.9 o superior y npm. Desde la raíz de este repositorio:
+
+```bash
+npm ci
+npm run dev
+```
+
+La portada funciona sin variables de entorno. Para preparar una futura conexión, copiar `.env.example` a `.env.local`; no cargar credenciales en esta fase. `.env.local` y los demás archivos `.env*` están ignorados, excepto `.env.example`.
+
+Comprobaciones ligeras: `npm run lint` y `npx tsc --noEmit`. No se ejecutaron build ni suites completas en esta fase.
+
+## Variables pendientes
+
+Todas vacías en `.env.example`:
+
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+
+Son parámetros de configuración de la aplicación web de Firebase y se exponen al navegador. Nunca agregar claves privadas ni credenciales de Firebase Admin SDK a variables `NEXT_PUBLIC_*`.
+
+`src/lib/firebase.ts` prepara una inicialización diferida de App, Auth y Firestore. No se invoca desde la portada ni inicializa servicios al importarse. No hay flujos de autenticación todavía.
+
+En una próxima fase habrá que configurar el proyecto Firebase, habilitar Email/Password y Google, y revisar dominios autorizados. No es necesario hacerlo para ver esta portada.
+
+## Estructura
+
+```text
+src/
+  app/             # Layout, página inicial, estilos e icono
+  components/      # Marca reutilizable
+  lib/             # Preparación del cliente Firebase
+  types/           # Tipos de configuración
+firestore.rules    # Deniega toda lectura y escritura
+firebase.json      # Referencia local a las reglas, sin proyecto vinculado
+.env.example       # Nombres de variables, sin valores reales
+```
+
+Las reglas solo están guardadas localmente: no se publicaron ni modificaron servicios remotos. Deberán revisarse antes de implementar persistencia por usuario.
+
+## Uso de IA
+
+Se utilizó Codex para preparar la estructura de Fase 0, la portada y la configuración local. La reflexión y validación académica del estudiante quedan pendientes.
+
+---
+
+## Consigna original de la cursada
+
 # TP Final — Aplicación web completa
 
 > Programación III · UMAI
