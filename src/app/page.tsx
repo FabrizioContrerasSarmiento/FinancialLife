@@ -1,18 +1,9 @@
-import { Brand } from "@/components/brand";
+import Link from "next/link";
 
 export default function Home() {
   return (
     <>
-      <a href="#contenido" className="skip-link">Ir al contenido</a>
-      <header className="border-b border-indigo-100 bg-white">
-        <div className="shell flex min-h-24 flex-wrap items-center justify-between gap-5 py-5">
-          <a href="#" aria-label="FinLife UMAI, inicio"><Brand /></a>
-          <nav aria-label="Navegación principal" className="flex gap-6 text-xs font-semibold tracking-widest sm:gap-10">
-            <a className="nav-link" href="#propuesta">LA PROPUESTA</a>
-            <a className="nav-link" href="#proyecto">EL PROYECTO <span className="text-orange-600">↗</span></a>
-          </nav>
-        </div>
-      </header>
+      <Link href="#contenido" className="skip-link">Ir al contenido</Link>
       <main id="contenido">
         <section className="blueprint overflow-hidden" aria-labelledby="hero-title">
           <div className="shell hero-layout">
@@ -23,7 +14,7 @@ export default function Home() {
               </h1>
               <p className="hero-description">Un espacio para entender tus finanzas y empezar a construir tu futuro. Simple, claro y con foco en Latinoamérica.</p>
               <div className="mt-9 flex flex-wrap items-center gap-4 sm:mt-12">
-                <a className="primary-link" href="#propuesta">Conocé la propuesta <span aria-hidden="true">↗</span></a>
+                <Link className="primary-link" href="#propuesta">Conocé la propuesta <span aria-hidden="true">↗</span></Link>
                 <span className="font-mono text-xs text-slate-500">PRIMER PASO. NUEVA PERSPECTIVA.</span>
               </div>
             </div>
@@ -66,14 +57,12 @@ export default function Home() {
         </section>
         <section id="proyecto" className="border-y border-indigo-100 bg-slate-50" aria-labelledby="project-title">
           <div className="shell flex flex-wrap items-center justify-between gap-6 py-10">
-            <div><p className="eyebrow">FINLIFE UMAI / FASE 0</p><h2 id="project-title" className="mt-3 text-2xl font-bold">Una idea en construcción.</h2></div>
-            <p className="max-w-lg leading-7 text-slate-600">Proyecto académico de Programación III · UMAI. Esta primera versión presenta nuestra identidad. Las cuentas y herramientas estarán disponibles en próximas etapas.</p>
+            <div><p className="eyebrow">FINANCIALLIFE UMAI / FASE 1</p><h2 id="project-title" className="mt-3 text-2xl font-bold">Una idea en construcción.</h2></div>
+            <p className="max-w-lg leading-7 text-slate-600">Proyecto académico de Programación III · UMAI. Creá tu cuenta y organizá tus ingresos y gastos en tu espacio personal.</p>
           </div>
         </section>
       </main>
-      <footer className="shell flex flex-wrap items-center justify-between gap-6 py-8">
-        <Brand /><p className="font-mono text-xs text-slate-500">EDUCACIÓN FINANCIERA. UNA DECISIÓN A LA VEZ.</p>
-      </footer>
+
     </>
   );
 }

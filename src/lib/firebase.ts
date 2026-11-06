@@ -5,7 +5,7 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import type { FirebaseClientConfig } from "@/types/firebase";
 
-// No initialization on import. Phase 0 does not invoke this function.
+// Initialized lazily by AuthProvider and client operations.
 export function getFirebaseServices() {
   const config = {
     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,

@@ -1,67 +1,94 @@
-# FinLife UMAI
+# FinancialLife UMAI — Fase 1
 
-Tu dinero. Tu plan. Tu futuro. Proyecto académico de educación financiera para Latinoamérica.
+Versión académica de FinLife con Next.js App Router, TypeScript, React, Tailwind CSS, Firebase Authentication y Cloud Firestore. Vercel es el destino previsto; no se realizó deploy.
 
-## Fase 0
+## Inicio
 
-Portada responsive basada en una identidad naranja, azul y blanco. Solo presentación: sin login, ABM, calculadoras ni dashboard; sin conexiones a servicios ni deploy.
-
-## Stack
-
-- Next.js 16 con App Router, TypeScript y estructura `src/`.
-- React 19, Tailwind CSS 4 y ESLint.
-- Firebase SDK instalado; Firebase Authentication (email/password y Google) y Cloud Firestore previstos para próximas fases.
-- Firebase Security Rules con denegación por defecto.
-- Vercel como destino de deploy futuro, sin vincular ni desplegar.
-
-## Instalación e inicio
-
-Requiere Node.js 20.9 o superior y npm. Desde la raíz de este repositorio:
+Node.js >= 20.9 y npm. Desde la raíz:
 
 ```bash
 npm ci
+# Solo si todavía no existe .env.local:
+cp .env.example .env.local
 npm run dev
 ```
 
-La portada funciona sin variables de entorno. Para preparar una futura conexión, copiar `.env.example` a `.env.local`; no cargar credenciales en esta fase. `.env.local` y los demás archivos `.env*` están ignorados, excepto `.env.example`.
+Completá las seis variables de `.env.example` con la configuración Web de Firebase. En el entorno de desarrollo actual ya están en `.env.local`, que permanece ignorado por Git. No hay variables nuevas pendientes. En otros equipos y en Vercel deben cargarse nuevamente. Las variables `NEXT_PUBLIC_*` son públicas en el navegador; nunca usar claves de Firebase Admin en ellas.
 
-Comprobaciones ligeras: `npm run lint` y `npx tsc --noEmit`. No se ejecutaron build ni suites completas en esta fase.
+## Flujo implementado
 
-## Variables pendientes
+- `/registro`: email/password, confirmación de contraseña y Google.
+- `/login`: email/password y Google; conserva un destino local mediante `next`.
+- `/dashboard`: ingresos, gastos, balance y alta, listado, edición y eliminación de movimientos, en ARS.
+- Logout y navegación según sesión. Menú móvil y desplegable de herramientas.
+- Estados de sesión, carga, lista vacía, errores y confirmación de eliminación.
+- Una suscripción de Firestore por usuario, limpiada al cambiar sesión.
 
-Todas vacías en `.env.example`:
+Los documentos están en `users/{uid}/transactions/{id}` y contienen `type` (`income`/`expense`), `amount`, `category`, `description`, `date` (`YYYY-MM-DD`) y `createdAt` (timestamp del servidor, inmutable). El monto debe ser positivo, de hasta 1.000.000.000 y con hasta dos decimales. Las categorías admiten 60 caracteres y las descripciones 500. Las fechas admitidas van de 1900 a 2099.
 
-- `NEXT_PUBLIC_FIREBASE_API_KEY`
-- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
-- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
-- `NEXT_PUBLIC_FIREBASE_APP_ID`
+## Firebase Console: pasos manuales
 
-Son parámetros de configuración de la aplicación web de Firebase y se exponen al navegador. Nunca agregar claves privadas ni credenciales de Firebase Admin SDK a variables `NEXT_PUBLIC_*`.
+En el proyecto `financiallife-e5050`:
 
-`src/lib/firebase.ts` prepara una inicialización diferida de App, Auth y Firestore. No se invoca desde la portada ni inicializa servicios al importarse. No hay flujos de autenticación todavía.
+1. Authentication → Sign-in method: habilitar Email/Password y Google. Configurar email de soporte de Google.
+2. Authentication → Settings → Authorized domains: agregar `localhost` para desarrollo y el dominio final que se utilice en Vercel. No pegar URLs con rutas.
+3. Crear Cloud Firestore si todavía no existe, elegir la región y usar modo de producción.
+4. Publicar las reglas de este repositorio antes de usar movimientos.
+5. En Vercel, cuando se decida desplegar, configurar las seis variables Web de `.env.example` y autorizar ese dominio en Firebase.
 
-En una próxima fase habrá que configurar el proyecto Firebase, habilitar Email/Password y Google, y revisar dominios autorizados. No es necesario hacerlo para ver esta portada.
+No se han activado proveedores, publicado reglas ni creado datos remotos desde esta tarea.
 
-## Estructura
+## Publicación de reglas
 
-```text
-src/
-  app/             # Layout, página inicial, estilos e icono
-  components/      # Marca reutilizable
-  lib/             # Preparación del cliente Firebase
-  types/           # Tipos de configuración
-firestore.rules    # Deniega toda lectura y escritura
-firebase.json      # Referencia local a las reglas, sin proyecto vinculado
-.env.example       # Nombres de variables, sin valores reales
+Crear `firestore.rules` localmente **no publica las reglas**. Desde esta carpeta, con una cuenta autorizada:
+
+```bash
+npx firebase-tools login
+npx firebase-tools deploy --only firestore:rules --project financiallife-e5050
 ```
 
-Las reglas solo están guardadas localmente: no se publicaron ni modificaron servicios remotos. Deberán revisarse antes de implementar persistencia por usuario.
+Alternativa: copiar `firestore.rules` en Firebase Console → Firestore Database → Rules y pulsar **Publicar**. Revisar las reglas actuales antes de reemplazarlas si ese proyecto ya sirve a otra aplicación.
+
+AuthContext protege la interfaz y redirige visitantes; **las reglas protegen los datos**. No hay una sesión de servidor ni se exponen movimientos en HTML de servidor. Toda operación SDK deriva el UID de `auth.currentUser`; las reglas comparan ese UID con `request.auth.uid`. Accesos a otros usuarios y rutas desconocidas se deniegan. No se almacenan contraseñas ni tokens manualmente; Firebase SDK gestiona la sesión. No hay Firebase Admin ni llamadas al backend Java.
+
+## Cómo probar el flujo completo
+
+1. Habilitar los servicios y publicar las reglas siguiendo los pasos anteriores.
+2. Abrir `/dashboard?origen=prueba` sin sesión: debe redirigir a login conservando `next`.
+3. Ir a registro, crear una cuenta de prueba con email/password: debe volver al dashboard.
+4. Crear un ingreso de 1000 y un gasto de 250: ver ingresos 1000, gastos 250 y balance 750.
+5. Recargar: ambos movimientos deben persistir. Editar el gasto a 300: balance 700.
+6. Eliminar un movimiento, cancelar otra eliminación y verificar ambos resultados.
+7. Cerrar sesión e ingresar nuevamente. Repetir el acceso mediante Google.
+8. En otra cuenta, el listado debe estar vacío. Intentar acceder al UID anterior desde el simulador de reglas debe denegarse.
+9. Probar monto cero/negativo, fecha inexistente y campos vacíos. Verificar estados de error ante reglas no publicadas o conexión interrumpida.
+10. En móvil, tablet y escritorio: abrir/cerrar menú, usar desplegable, completar formulario y revisar ausencia de desbordamientos.
+
+## Fidelidad y alcance
+
+Referencia: `FabrizioContrerasSarmiento/FinLife`, frontend leído sin modificarlo.
+
+- Header: markup, logo FL, altura, colores, posición sticky y breakpoint móvil del original; nombre adaptado a FinancialLife UMAI y navegación por sesión.
+- Footer: misma composición de columnas 5/3/4, fondo, espaciados y jerarquía; enlaces y textos adaptados al alcance académico.
+- Tipografías Manrope y DM Mono del original, servidas localmente con licencias OFL en `public/fonts/`.
+- Portada existente conservada, retirando su Header/Footer duplicados y actualizando el estado de fase.
+- Dashboard: adaptación de la cabecera y tarjetas de `BudgetHeader`/`BudgetMetrics` al ABM. No es una copia del presupuesto completo del original.
+- El original consultado no contiene login funcional ni dashboard autenticado: esos formularios son nuevos con su lenguaje visual. Su `/registro` era una página informativa para invitados.
+- Calculadoras, TradingView, IA, pagos, planificador y pestañas avanzadas de presupuesto quedan fuera de esta fase. El menú los identifica como próximos; no enlaza a rutas inexistentes.
+
+Las páginas y metadata permanecen en Server Components; AuthProvider, formularios, navegación interactiva y dashboard usan Client Components por Firebase, suscripciones y eventos. Header/Footer se montan una sola vez en el layout global.
+
+## Verificación y límites
+
+Se verificaron tipos, ESLint solo en archivos nuevos relevantes, validaciones de entradas/redirecciones y respuestas HTTP de portada, login, registro y dashboard en modo desarrollo. No se ejecutaron build, lint global ni suites completas. La respuesta HTTP del dashboard valida su carga, no un acceso autenticado a datos. Pasaron 19 aserciones puntuales sobre validación de movimientos y destinos de redirección.
+
+Las pruebas de seguridad en emulador quedaron **sin ejecutar**: la descarga oficial desde `storage.googleapis.com` fue bloqueada por la red del entorno (HTTP 403). Debe permitirse ese dominio en la configuración de red para repetirlas. No se afirma que las reglas hayan sido validadas por el emulador ni desplegadas. Para operar Firebase desde un entorno con red restringida también se necesita acceso a `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, `firestore.googleapis.com`, `financiallife-e5050.firebaseapp.com` y a los destinos del acceso con Google.
+
+El flujo real contra Firebase y el inicio de sesión Google requieren los pasos manuales anteriores. La lista carga todos los movimientos y ordena por fecha; la paginación queda pendiente para grandes volúmenes. No se habilitó caché persistente de Firestore.
 
 ## Uso de IA
 
-Se utilizó Codex para preparar la estructura de Fase 0, la portada y la configuración local. La reflexión y validación académica del estudiante quedan pendientes.
+Codex se utilizó para adaptar el diseño de referencia y preparar Auth, ABM, reglas y documentación. La reflexión y validación académica del estudiante quedan pendientes.
 
 ---
 
