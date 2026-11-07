@@ -45,7 +45,7 @@ export function Footer() {
               <li><Link href="/historial" className="hover:text-white">Historial</Link></li>
               <li><Link href="/dashboard" className="hover:text-white">Movimientos</Link></li>
               <li><Link href="/login" className="hover:text-white">Iniciar sesión</Link></li>
-              <li><Link href="/registro" className="hover:text-white">Crear cuenta</Link></li>
+              <li><Link href="/login?mode=register" className="hover:text-white">Crear cuenta</Link></li>
               <li><Link href="/#manifiesto" className="hover:text-white">La propuesta</Link></li>
             </ul>
           </div>

@@ -36,7 +36,7 @@ export function CtaSection() {
                 Calcular ahora
               </span>
             </Link>
-            <Link href="/registro">
+            <Link href="/login?mode=register">
               <span className="inline-flex items-center justify-center px-7 py-3.5 rounded-sm text-base font-bold border border-line-strong w-full sm:w-auto text-white border-line-dark hover:bg-dark-alt hover:border-electric-blue">
                 Crear cuenta
               </span>

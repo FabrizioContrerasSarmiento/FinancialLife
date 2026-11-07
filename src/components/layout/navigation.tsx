@@ -36,7 +36,7 @@ export function Navigation() {
         <Link aria-current={path === "/dashboard" ? "page" : undefined} className="nav-item" href="/dashboard" onClick={() => setOpen(false)}>Dashboard</Link>
         <details className="relative"><summary className="nav-item cursor-pointer">Mi cuenta</summary><div className="nav-dropdown">{[["/historial","Historial"],["/cuenta","Perfil y seguridad"],["/alertas","Alertas"],["/asistente","Asistente"]].map(([href,label])=><Link key={href} href={href} onClick={()=>{setOpen(false);container.current?.querySelectorAll('details').forEach(el=>el.open=false);}}>{label}</Link>)}</div></details>
         <button className="action" disabled={busy} onClick={exit}>{busy ? "Saliendo…" : "Salir"}</button>
-      </> : <><Link className="nav-item" href="/login" onClick={() => setOpen(false)}>Login</Link><Link className="action" href="/registro" onClick={() => setOpen(false)}>Registro</Link></>}
+      </> : <><Link className="nav-item" href="/login" onClick={() => setOpen(false)}>Login</Link><Link className="action" href="/login?mode=register" onClick={() => setOpen(false)}>Registro</Link></>}
       {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
     </nav>
   </div>;

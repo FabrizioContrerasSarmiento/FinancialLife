@@ -259,7 +259,7 @@ export default function HistorialPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-line-subtle">
-                <Link href="/registro">
+                <Link href="/login?mode=register">
                   <span className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold bg-hot-orange text-white">
                     <span>Crear cuenta gratuita</span>
                     <ArrowRight className="w-4 h-4 ml-1.5" />

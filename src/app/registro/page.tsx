@@ -1,5 +1,10 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import { AuthForm } from "@/components/auth-form";
-export const metadata: Metadata = { title: "Crear cuenta | FinancialLife UMAI" };
-export default function Page() { return <Suspense fallback={<main className="workspace" role="status">Cargando…</main>}><AuthForm register /></Suspense>; }
+import { permanentRedirect } from "next/navigation";
+import { safeDestination } from "@/lib/errors";
+
+export default async function Page({ searchParams }: PageProps<"/registro">) {
+  const query = await searchParams;
+  const nextValue = Array.isArray(query.next) ? query.next[0] : query.next;
+  const params = new URLSearchParams({ mode: "register" });
+  if (nextValue) params.set("next", safeDestination(nextValue));
+  permanentRedirect(`/login?${params.toString()}`);
+}

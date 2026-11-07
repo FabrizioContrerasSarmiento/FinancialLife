@@ -7,14 +7,23 @@ import { useAuth } from "@/components/auth-context";
 import { getFirebaseServices } from "@/lib/firebase";
 import { friendlyError, safeDestination } from "@/lib/errors";
 
-export function AuthForm({ register = false }: { register?: boolean }) {
+export function AuthForm() {
   const { user, loading, error: configurationError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const destination = safeDestination(searchParams.get("next"));
+  const register = searchParams.get("mode") === "register";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (!loading && user) router.replace(destination); }, [loading, user, router, destination]);
+  function switchMode(nextRegister: boolean) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextRegister) params.set("mode", "register");
+    else params.delete("mode");
+    setError("");
+    const query = params.toString();
+    window.history.replaceState(null, "", `/login${query ? `?${query}` : ""}`);
+  }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy) return;
     const data = new FormData(event.currentTarget);
@@ -35,6 +44,26 @@ export function AuthForm({ register = false }: { register?: boolean }) {
   if (loading || user) return <main className="workspace" role="status">Verificando sesión…</main>;
   return <main className="auth-page bg-tech-grid"><section className="auth-card">
     <p className="eyebrow">FINANCIALLIFE UMAI // TU ESPACIO PERSONAL</p>
+    <div className="mt-5 grid grid-cols-2 border border-line-strong p-1" role="group" aria-label="Elegir acceso o registro">
+      <button
+        type="button"
+        aria-pressed={!register}
+        disabled={busy}
+        onClick={() => switchMode(false)}
+        className={`px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${!register ? "bg-dark text-white" : "text-text-secondary hover:bg-surface-subtle"}`}
+      >
+        Iniciar sesión
+      </button>
+      <button
+        type="button"
+        aria-pressed={register}
+        disabled={busy}
+        onClick={() => switchMode(true)}
+        className={`px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${register ? "bg-dark text-white" : "text-text-secondary hover:bg-surface-subtle"}`}
+      >
+        Crear cuenta
+      </button>
+    </div>
     <h1 className="mt-4 text-3xl font-extrabold tracking-tight">{register ? "Empezá a construir tu futuro." : "Volvé a tu plan."}</h1>
     <p className="my-5 text-sm text-text-secondary">{register ? "Creá tu cuenta para organizar tus movimientos." : "Ingresá para continuar con tus finanzas."}</p>
     {(error || configurationError) && <p role="alert" className="notice-error">{error || configurationError}</p>}
@@ -46,6 +75,5 @@ export function AuthForm({ register = false }: { register?: boolean }) {
     </form>
     <button type="button" className="action secondary mt-4 w-full" onClick={google} disabled={busy || !!configurationError}>Continuar con Google</button>
     {!register && <Link className="mt-4 block text-sm text-electric-blue underline" href="/forgot-password">Recuperar contraseña</Link>}
-    <p className="mt-6 text-sm">{register ? "¿Ya tenés cuenta?" : "¿Primera vez?"} <Link className="text-electric-blue underline" href={`${register ? "/login" : "/registro"}?next=${encodeURIComponent(destination)}`}>{register ? "Iniciar sesión" : "Registrarte"}</Link></p>
   </section></main>;
 }
