@@ -77,7 +77,7 @@ export function GuestSavePrompt({
             Seguir sin guardar
           </Button>
 
-          <Link href={`/registro?next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/historial")}`} className="action order-1 sm:order-2">
+          <Link href={`/login?mode=register&next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/historial")}`} className="action order-1 sm:order-2">
               <span>Crear cuenta</span>
               <ArrowRight className="w-3.5 h-3.5 ml-1" />
           </Link>

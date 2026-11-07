@@ -6,7 +6,7 @@ Trabajo local sobre FinancialLife UMAI. No se modificó el FinLife original, no 
 
 **Problema:** el Header ofrecía Login y Registro como accesos separados, redundantes.
 
-**Solución:** un único acceso «Iniciar sesión» para visitantes. El formulario de Login permite alternar «Crear cuenta» e «Iniciar sesión» sin abandonar el destino pendiente. Conserva confirmación de contraseña, Firebase email/password y Google. `/registro` continúa operativo con el mismo componente para enlaces anteriores. Autenticados conservan Mi cuenta, Dashboard y Cerrar sesión. El Footer deja de repetir Registro.
+**Solución:** un único acceso «Iniciar sesión» para visitantes. El formulario de Login permite alternar «Crear cuenta» e «Iniciar sesión» sin abandonar el destino pendiente. Conserva confirmación de contraseña, Firebase email/password y Google. `/registro` conserva compatibilidad y redirige a `/login?mode=register`, manteniendo el destino, como en el cambio remoto integrado antes del push. Autenticados conservan Mi cuenta, Dashboard y Cerrar sesión. El Footer deja de repetir Registro.
 
 **Estado:** resuelto en la interfaz; los proveedores y dominios autorizados deben estar habilitados en Firebase para probar credenciales reales.
 
@@ -89,7 +89,7 @@ Sin dependencias, variables Firebase, reglas ni colecciones nuevas.
 - `node scripts/verify-exchange-rates.cjs`: 19 aserciones con fixtures sintéticas: conversión cruzada, inversa, fecha, monedas faltantes, base incorrecta, tasas negativas/infinitas, cotizaciones vencidas/futuras; respuestas 400, identidad sin consulta, 503 sin resultado y éxito del handler con proveedor simulado. Ninguna consulta externa en ese script.
 - Chromium real a 390 px: Login alterna registro y vuelve sin cambiar la URL; Movimientos visitante redirige con destino y explicación. Calculadoras y planificadores contienen sus grupos separados. Casa, Mercados, Backtesting y conversor responden 200, sin errores JavaScript ni overflow en las visitas revisadas.
 - Header a 390, 768 y 1280 px: sin Registro separado ni desbordamiento horizontal.
-- URLs antiguas de auto, viaje, jubilación, emergencia, objetivo, simulador y registro: HTTP 200.
+- URLs antiguas de auto, viaje, jubilación, emergencia, objetivo y simulador: HTTP 200. Tras integrar el cambio remoto `2fce52a`, `/registro` redirige a Login en modo registro; Chromium verificó confirmación de contraseña, alternancia de modos y conservación de `next=/movimientos`, sin errores JavaScript.
 - Conversor real: error de disponibilidad del proveedor mostrado, sin importe. Conversor con respuesta sintética interceptada en la prueba: importe formateado, fuente y fecha visibles. Esto no acredita una cotización real.
 - `git diff --check`: sin problemas de espacios.
 
@@ -102,4 +102,4 @@ Sin build, lint global ni suites completas.
 3. Desde una red con acceso al proveedor: consultar dos monedas diferentes y verificar fecha, fuente y referencia contra la respuesta pública. Probar par ausente y proveedor caído.
 4. Confirmar carga del widget TradingView fuera de la restricción de red del entorno.
 
-Los cambios quedan locales, sin commit, push ni deploy automático.
+Implementación sin deploy. La publicación en GitHub se realiza únicamente ante la solicitud posterior del usuario.
