@@ -2,12 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowLeft, HelpCircle } from "lucide-react";
 import { CurrencyCode } from "@/lib/formatting";
 import { CurrencySelector } from "./CurrencySelector";
 import { SavePlanPrompt } from "./SavePlanPrompt";
 
 export interface CalculatorLayoutProps {
+  showCurrencySelector?: boolean;
+  modeLabel?: string;
+  inputNotice?: string;
   category?: string;
   title: string;
   description: string;
@@ -21,6 +25,9 @@ export interface CalculatorLayoutProps {
 }
 
 export function CalculatorLayout({
+  showCurrencySelector = true,
+  modeLabel = "SIMULACIÓN LOCAL",
+  inputNotice = "Los valores iniciales son ejemplos hipotéticos. Reemplazalos por tus supuestos. Ante un campo inválido se conserva el último cálculo válido.",
   category = "CALCULADORA FINANCIERA",
   title,
   description,
@@ -32,20 +39,22 @@ export function CalculatorLayout({
   toolName,
   className = "",
 }: CalculatorLayoutProps) {
+  const path=usePathname();
+  const planner=path === "/planificador" || ["auto","viaje","jubilacion","fondo-emergencia","objetivo"].some(slug=>path===`/calculadoras/${slug}`);
   return (
     <div className={`min-h-screen bg-white ${className}`}>
       {/* Top Header Bar */}
       <div className="border-b border-line-subtle bg-surface-subtle/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <Link
-            href="/calculadoras"
+            href={planner ? "/planificadores" : "/calculadoras"}
             className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-text-muted hover:text-electric-blue transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Todas las calculadoras</span>
+            <span>{planner ? "Todos los planificadores" : "Todas las calculadoras"}</span>
           </Link>
 
-          <CurrencySelector value={currency} onChange={onCurrencyChange} />
+          {showCurrencySelector && <CurrencySelector value={currency} onChange={onCurrencyChange} />}
         </div>
       </div>
 
@@ -58,7 +67,7 @@ export function CalculatorLayout({
               {category}
             </span>
             <span className="font-mono text-xs text-text-muted">
-              {"// SIMULACIÓN LOCAL"}
+              {`// ${modeLabel}`}
             </span>
           </div>
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-dark">
@@ -82,7 +91,7 @@ export function CalculatorLayout({
                   Ajuste en tiempo real
                 </span>
               </div>
-              <p className="text-xs text-text-muted">Los valores iniciales son ejemplos hipotéticos. Reemplazalos por tus supuestos. Ante un campo inválido se conserva el último cálculo válido.</p><div className="space-y-5">{inputs}</div>
+              <p className="text-xs text-text-muted">{inputNotice}</p><div className="space-y-5">{inputs}</div>
             </div>
           </div>
 

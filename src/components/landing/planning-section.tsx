@@ -4,7 +4,7 @@ export function PlanningSection() {
   <div className="lg:col-span-5"><p className="font-mono text-xs uppercase tracking-widest text-electric-blue">{"// PLANIFICACIÓN Y PRESUPUESTO"}</p><h2 className="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight">Un plan empieza por tus números.</h2><p className="mt-6 text-text-secondary leading-relaxed">Separá lo que ya ocurrió de lo que querés alcanzar. Registrá movimientos en tu cuenta y explorá objetivos con supuestos que podés ajustar.</p></div>
   <div className="lg:col-span-7 divide-y divide-line-subtle">
    <div className="pb-8"><h3 className="text-xl font-bold">Tu presupuesto personal</h3><p className="my-3 text-text-secondary">Distribuí ingresos, gastos, ahorro y metas. Compará lo planificado con tus movimientos.</p><Link href="/presupuesto" className="font-mono text-sm text-electric-blue underline">Abrir mi presupuesto →</Link></div>
-   <div className="pt-8"><h3 className="text-xl font-bold">Tus objetivos, paso a paso</h3><p className="my-3 text-text-secondary">Calculá aportes y plazos para un viaje, un auto o una meta personal.</p><Link href="/planificador" className="font-mono text-sm text-electric-blue underline">Planificar una meta →</Link></div>
+   <div className="pt-8"><h3 className="text-xl font-bold">Tus objetivos, paso a paso</h3><p className="my-3 text-text-secondary">Calculá aportes y plazos para un viaje, un auto o una meta personal.</p><Link href="/planificadores" className="font-mono text-sm text-electric-blue underline">Planificar una meta →</Link></div>
   </div></div></section>;
 }
 export function EducationSection() {

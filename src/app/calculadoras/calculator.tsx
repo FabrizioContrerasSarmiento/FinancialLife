@@ -15,10 +15,12 @@ import {
   Sparkles,
   Search,
   Wallet,
+  Home,
 } from "lucide-react";
 import { SavePlanPrompt } from "@/components/calculators";
 
 interface CalculatorInfo {
+  href?: string;
   id: string;
   slug: string;
   title: string;
@@ -32,7 +34,8 @@ interface CalculatorInfo {
 }
 
 const CALCULATORS: CalculatorInfo[] = [
- {id:"conversor",slug:"conversor",title:"Conversor de monedas",tag:"DIVISAS",category:"divisas",categoryLabel:"Divisas",description:"Simulación con tasa manual, fuente y fecha declaradas. Sin cotizaciones automáticas.",icon:Wallet,highlight:"Conversión explícita y redondeo por moneda"},
+ {id:"casa",slug:"casa",href:"/planificador?tipo=HOME",title:"Casa y vivienda",tag:"VIVIENDA",category:"metas",categoryLabel:"Metas",description:"Planificá el capital y los aportes para una vivienda, con inflación y rendimiento asumidos.",icon:Home,highlight:"Plantilla de vivienda del planificador original"},
+ {id:"conversor",slug:"conversor",title:"Conversor de monedas",tag:"DIVISAS",category:"divisas",categoryLabel:"Divisas",description:"Conversión con cotizaciones automáticas de referencia. Fuente pública, fecha y estado de disponibilidad.",icon:Wallet,highlight:"Conversión explícita y redondeo por moneda"},
  {id:"prestamos",slug:"prestamos",title:"Préstamos y cuotas",tag:"FINANCIACIÓN",category:"metas",categoryLabel:"Metas",description:"Cuota fija, costo total y tabla de amortización mensual sin comisiones ni impuestos.",icon:Wallet,highlight:"Sistema francés con el motor original"},
   {
     id: "interes-compuesto",
@@ -135,11 +138,13 @@ const CALCULATORS: CalculatorInfo[] = [
 
 ];
 
-export default function CalculadorasDirectoryPage() {
+export default function CalculadorasDirectoryPage({ planners = false }: { planners?: boolean }) {
+  const plannerSlugs = ["auto","casa","viaje","jubilacion","fondo-emergencia","objetivo"];
+  const catalog=CALCULATORS.filter(c=>plannerSlugs.includes(c.slug) === planners);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const filtered = CALCULATORS.filter((calc) => {
+  const filtered = catalog.filter((calc) => {
     const matchesCategory =
       selectedCategory === "all" || calc.category === selectedCategory;
     const matchesSearch =
@@ -165,29 +170,29 @@ export default function CalculadorasDirectoryPage() {
           </div>
 
           <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight text-dark max-w-4xl">
-            Calculadoras Financieras
+            {planners ? "Planificadores Financieros" : "Calculadoras Financieras"}
           </h1>
 
           <p className="mt-4 text-base sm:text-lg text-text-muted max-w-2xl leading-relaxed">
             Simulá escenarios, proyectá tus metas y tomá decisiones con números
-            claros. Sin registrarte, sin ingresar emails ni conectar bancos: tus
-            cálculos se procesan de forma privada e inmediata en tu navegador.
+            claros. Sin registrarte, sin ingresar emails ni conectar bancos: los cálculos se procesan en tu navegador. El conversor consulta únicamente el par de monedas a un proveedor público.
           </p>
 
+          <Link href={planners ? "/calculadoras" : "/planificadores"} className="mt-5 inline-block text-electric-blue underline">{planners ? "Ver calculadoras generales" : "Auto, casa, viaje y retiro: ver planificadores"} →</Link>
           {/* Featured Tools Callouts */}
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 rounded-xs border border-electric-blue/30 bg-electric-blue/5 flex flex-col justify-between gap-3">
               <div className="space-y-1">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-electric-blue flex items-center gap-1.5">
                   <Wallet className="w-3.5 h-3.5" />
-                  Nuevo: Presupuesto Personal Base Cero
+                  Presupuesto Personal Base Cero
                 </span>
                 <p className="text-xs text-text-muted">
                   Flujos de fondos, ingresos vs gastos fijos y variables, 50/30/20 y simulador What-If sin registro.
                 </p>
               </div>
               <Link
-                href="/dashboard"
+                href="/presupuesto"
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-electric-blue text-white font-mono text-xs font-bold uppercase tracking-wider rounded-xs hover:bg-dark transition-colors self-start"
               >
                 <span>Abrir Presupuesto</span>
@@ -206,7 +211,7 @@ export default function CalculadorasDirectoryPage() {
                 </p>
               </div>
               <Link
-                href="/planificador"
+                href={planners ? "/planificador" : "/planificadores"}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-dark text-white font-mono text-xs font-bold uppercase tracking-wider rounded-xs hover:bg-electric-blue transition-colors self-start"
               >
                 <span>Abrir Planificador</span>
@@ -228,9 +233,9 @@ export default function CalculadorasDirectoryPage() {
                     : "bg-white border border-line-subtle text-text-muted hover:border-dark hover:text-dark"
                 }`}
               >
-                Todas (9)
+                Todas ({catalog.length})
               </button>
-              <button
+              {!planners && <button
                 type="button"
                 onClick={() => setSelectedCategory("crecimiento")}
                 className={`font-mono text-xs uppercase px-3.5 py-1.5 rounded-xs transition-colors ${
@@ -239,8 +244,8 @@ export default function CalculadorasDirectoryPage() {
                     : "bg-white border border-line-subtle text-text-muted hover:border-electric-blue hover:text-electric-blue"
                 }`}
               >
-                Crecimiento (2)
-              </button>
+                Crecimiento ({catalog.filter(c=>c.category==="crecimiento").length})
+              </button>}
               <button
                 type="button"
                 onClick={() => setSelectedCategory("metas")}
@@ -250,9 +255,9 @@ export default function CalculadorasDirectoryPage() {
                     : "bg-white border border-line-subtle text-text-muted hover:border-electric-blue hover:text-electric-blue"
                 }`}
               >
-                Metas y Proyectos (5)
+                {planners ? "Metas y proyectos" : "Cálculos generales"} ({catalog.filter(c=>c.category==="metas").length})
               </button>
-              <button
+              {planners && <button
                 type="button"
                 onClick={() => setSelectedCategory("seguridad")}
                 className={`font-mono text-xs uppercase px-3.5 py-1.5 rounded-xs transition-colors ${
@@ -261,8 +266,9 @@ export default function CalculadorasDirectoryPage() {
                     : "bg-white border border-line-subtle text-text-muted hover:border-electric-blue hover:text-electric-blue"
                 }`}
               >
-                Seguridad y Futuro (2)
-              </button>
+                Seguridad y futuro ({catalog.filter(c=>c.category==="seguridad").length})
+              </button>}
+              {!planners && <button type="button" className="font-mono text-xs border border-line-subtle px-3.5 py-1.5 rounded-xs" onClick={()=>setSelectedCategory("divisas")}>Divisas ({catalog.filter(c=>c.category==="divisas").length})</button>}
 
             </div>
 
@@ -271,7 +277,7 @@ export default function CalculadorasDirectoryPage() {
               <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Buscar calculadora..."
+                placeholder={planners ? "Buscar planificador..." : "Buscar calculadora..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-3 py-1.5 bg-white border border-line-subtle rounded-xs text-xs font-mono text-dark placeholder:text-text-muted focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue"
@@ -289,7 +295,7 @@ export default function CalculadorasDirectoryPage() {
             return (
               <Link
                 key={item.id}
-                href={`/calculadoras/${item.slug}`}
+                href={item.href ?? `/calculadoras/${item.slug}`}
                 className="group relative border border-line-subtle bg-white hover:border-electric-blue transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between"
               >
                 <div>
@@ -326,7 +332,7 @@ export default function CalculadorasDirectoryPage() {
                     {item.highlight}
                   </span>
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-electric-blue inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                    <span>Calcular</span>
+                    <span>{planners ? "Planificar" : "Calcular"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>

@@ -45,45 +45,6 @@ const TOOLS: ToolItem[] = [
     impact: 'Planificación de metas con o sin fecha límite',
   },
   {
-    id: 'emergency',
-    code: '03 // RUNWAY',
-    title: 'Fondo de Emergencia',
-    tag: 'Seguridad y Liquidez',
-    href: '/calculadoras/fondo-emergencia',
-    description:
-      'Medí tu autonomía en meses de libertad de gasto ante imprevistos, despidos o transiciones de carrera.',
-    formula: 'Runway = Liquidez Total / Gasto Mensual Base',
-    sampleMetric: '8.4 Meses',
-    sampleLabel: 'Autonomía de tranquilidad financiera',
-    impact: 'Protección absoluta contra deuda destructiva',
-  },
-  {
-    id: 'retirement',
-    code: '04 // FREEDOM',
-    title: 'Jubilación y Retiro',
-    tag: 'Independencia Financiera',
-    href: '/calculadoras/jubilacion',
-    description:
-      'Calculá tu número de retiro objetivo según la regla del 4% y tu costo de vida real proyectado.',
-    formula: 'Target = Gasto Anual × 25 (Regla del 4%)',
-    sampleMetric: 'US$ 300,000',
-    sampleLabel: 'Capital para renta pasiva perpetua',
-    impact: 'Sin depender de sistemas jubilatorios estatales',
-  },
-  {
-    id: 'goals',
-    code: '05 // MILESTONES',
-    title: 'Objetivos Financieros',
-    tag: 'Hitos Temporales',
-    href: '/calculadoras/objetivo',
-    description:
-      'Planes de ahorro estructurado con hitos intermedios del 25%, 50% y 75% y evaluación de viabilidad.',
-    formula: 'Ritmo = Capital Faltante / Plazo Meses',
-    sampleMetric: 'US$ 450/mes',
-    sampleLabel: 'Aporte mensual desglosado en hitos',
-    impact: 'Metas grandes desglosadas en pasos ejecutables',
-  },
-  {
     id: 'inflation',
     code: '06 // DEFENSE',
     title: 'Inflación y Poder Adquisitivo',
@@ -122,7 +83,7 @@ export function ToolsSection() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex items-center gap-2 font-mono text-xs text-text-muted">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>9 CALCULADORAS ACTIVAS</span>
+              <span>CALCULADORAS FINANCIERAS</span>
             </div>
             <Link
               href="/calculadoras"
@@ -239,6 +200,7 @@ export function ToolsSection() {
           </div>
         </div>
       </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8"><Link href="/planificadores" className="font-mono text-sm text-electric-blue underline">Auto, casa, viaje, retiro y metas: explorar planificadores →</Link></div>
     </section>
   );
 }

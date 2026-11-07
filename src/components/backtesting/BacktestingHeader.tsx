@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { History, ShieldAlert, Sparkles } from "lucide-react";
 
 export interface BacktestingHeaderProps {
@@ -38,11 +39,11 @@ export function BacktestingHeader({
           ¿Qué habría pasado si...?
         </h1>
         <p className="text-base sm:text-lg text-text-muted max-w-3xl leading-relaxed">
-          Probá una estrategia con series de ejemplo y explorá cómo se habría
-          comportado en distintos períodos de mercado.
+          Definí una estrategia, sus aportes, activo o cartera y período. Revisá evolución, capital aportado, rendimiento y caídas en el tiempo. El modo demostración utiliza series de ejemplo, no históricos verificados.
         </p>
       </div>
 
+      <Link href="/mercados" className="inline-block text-sm text-electric-blue underline">Explorar y comparar activos o carteras en Mercados →</Link>
       {/* Educational Notice */}
       <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-muted/90 italic font-sans">
         <p>

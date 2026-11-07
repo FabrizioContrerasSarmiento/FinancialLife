@@ -38,14 +38,13 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-text-inverse-muted">
               <li><Link href="/inversiones" className="hover:text-white">Inversiones</Link></li><li><Link href="/mercados" className="hover:text-white">Mercados</Link></li><li><Link href="/backtesting" className="hover:text-white">Backtesting</Link></li>
-              <li><Link href="/calculadoras" className="hover:text-white">Calculadoras y simuladores</Link></li>
+              <li><Link href="/calculadoras" className="hover:text-white">Calculadoras</Link></li>
               <li><Link href="/presupuesto" className="hover:text-white">Presupuesto</Link></li>
-              <li><Link href="/planificador" className="hover:text-white">Objetivos</Link></li>
+              <li><Link href="/planificadores" className="hover:text-white">Planificadores</Link></li>
               <li><Link href="/proyecciones" className="hover:text-white">Proyecciones y retiro</Link></li>
               <li><Link href="/historial" className="hover:text-white">Historial</Link></li>
-              <li><Link href="/dashboard" className="hover:text-white">Movimientos</Link></li>
+              <li><Link href="/movimientos" className="hover:text-white">Movimientos</Link></li>
               <li><Link href="/login" className="hover:text-white">Iniciar sesión</Link></li>
-              <li><Link href="/registro" className="hover:text-white">Crear cuenta</Link></li>
               <li><Link href="/#manifiesto" className="hover:text-white">La propuesta</Link></li>
             </ul>
           </div>

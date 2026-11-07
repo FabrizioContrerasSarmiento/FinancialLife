@@ -72,7 +72,12 @@ export default function PlanificadorPage() {
   const [loadingPlan, setLoadingPlan] = useState(false);
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("id");
-    if (!id) return;
+    if (!id) {
+      const type=new URLSearchParams(window.location.search).get("tipo");
+      const template=GOAL_TEMPLATES.find(t=>t.type===type);
+      if(template)Promise.resolve().then(()=>{setSelectedType(template.type);setGoalName(template.defaultName);setTargetMonths(template.defaultMonths);setAnnualInflationRate(template.defaultInflationRate);setExpectedAnnualRate(template.defaultExpectedRate);});
+      return;
+    }
     if (!getFirebaseServices().auth.currentUser) { router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`); return; }
     let active = true;
     Promise.resolve().then(() => { if (active) setLoadingPlan(true); });

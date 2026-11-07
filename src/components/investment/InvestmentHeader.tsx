@@ -32,7 +32,7 @@ export function InvestmentHeader({
           </span>
           <ConceptHelp
             term="Datos de Simulación"
-            description="Las cotizaciones provienen de series históricas representativas mensuales (2020-2025). La herramienta es 100% educativa: no se conecta a brokers reales ni provee cotizaciones en tiempo real."
+            description="Los cálculos usan series mensuales de demostración (2020-2025), sin históricos verificados. La herramienta es 100% educativa: no se conecta a brokers reales ni provee cotizaciones en tiempo real."
           />
         </div>
 
@@ -49,11 +49,10 @@ export function InvestmentHeader({
       {/* Title & Core Question Subtitle */}
       <div className="space-y-2 border-b border-line-subtle pb-6">
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-dark">
-          Simulador de Inversiones
+          Mercados: activos y carteras
         </h1>
         <p className="text-sm sm:text-base text-text-secondary leading-relaxed max-w-3xl">
-          ¿Qué podría haber pasado con tu dinero si hubieras invertido en diferentes activos o carteras?
-          Analizá rentabilidad real, volatilidad, caídas máximas y tiempos de recuperación a través de cotizaciones históricas.
+          Explorá activos con TradingView, compará alternativas y analizá la composición de una cartera. Las simulaciones usan series de demostración; para evaluar estrategias, aportes y resultados a lo largo del tiempo, usá Backtesting.
         </p>
       </div>
 

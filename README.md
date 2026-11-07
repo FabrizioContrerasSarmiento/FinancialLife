@@ -2,9 +2,13 @@
 
 Versión académica de FinLife con Next.js App Router, TypeScript, React, Tailwind CSS, Firebase Authentication y Cloud Firestore. Vercel es el destino previsto; no se realizó deploy.
 
+## Correcciones pre-Fase 5
+
+Login con creación de cuenta integrada, ruta privada `/movimientos`, catálogos separados de calculadoras y planificadores y conversor con proveedor público. El acceso al proveedor está bloqueado en este entorno; se muestra indisponibilidad sin cotizaciones inventadas. Ver [problemas, soluciones y pruebas](docs/correcciones-pre-fase-5.md).
+
 ## Planificación, historial y cuenta
 
-Migrados del frontend original: planificador de metas, presupuesto, proyecciones/retiro, conversor manual, dashboard de planes, historial unificado, cuenta, recuperación y alertas. Persistencia Firebase por UID con guardado explícito. Consultá [cobertura](docs/cobertura-finlife.md) y [Fase 4](docs/fase-4.md) para archivos, verificaciones y diferencias. Reglas aún sin publicar; prueba remota pendiente. Asistente sin proveedor.
+Migrados del frontend original: planificador de metas, presupuesto, proyecciones/retiro, conversor de monedas, dashboard de planes, historial unificado, cuenta, recuperación y alertas. Persistencia Firebase por UID con guardado explícito. Consultá [cobertura](docs/cobertura-finlife.md) y [Fase 4](docs/fase-4.md) para archivos, verificaciones y diferencias. Reglas aún sin publicar; prueba remota pendiente. Asistente sin proveedor.
 
 ## Inversiones y backtesting
 
