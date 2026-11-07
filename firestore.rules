@@ -12,7 +12,8 @@ service cloud.firestore {
     }
     function valid(t) {
       return t.keys().hasAll(['type','amount','category','description','date','createdAt'])
-        && t.keys().hasOnly(['type','amount','category','description','date','createdAt'])
+        && t.keys().hasOnly(['type','amount','category','description','date','createdAt','currency','unit'])
+        && ((!('currency' in t) && !('unit' in t)) || (currency(t.currency) && t.unit == 'major'))
         && t.type in ['income','expense']
         && t.amount is number && t.amount > 0 && t.amount <= 1000000000
         && math.abs(t.amount * 100 - math.round(t.amount * 100)) < 0.00001
@@ -24,9 +25,179 @@ service cloud.firestore {
     match /users/{uid}/transactions/{id} {
       allow read, delete: if owner(uid);
       allow create: if owner(uid) && valid(request.resource.data)
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time && currency(request.resource.data.currency) && request.resource.data.unit == 'major';
       allow update: if owner(uid) && valid(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    function allocation(a) {
+      return a is map && a.keys().hasAll(['assetId','weightPercent']) && a.keys().hasOnly(['assetId','weightPercent'])
+        && a.assetId in ['SPY','QQQ','AGG','GLD','AL30','MERVAL']
+        && a.weightPercent is number && a.weightPercent >= 0 && a.weightPercent <= 100;
+    }
+    function allocations(a) {
+      return a is list && a.size() <= 6
+        && (a.size() < 1 || allocation(a[0])) && (a.size() < 2 || allocation(a[1]))
+        && (a.size() < 3 || allocation(a[2])) && (a.size() < 4 || allocation(a[3]))
+        && (a.size() < 5 || allocation(a[4])) && (a.size() < 6 || allocation(a[5]));
+    }
+    function validBacktestConfig(c) {
+      return c is map
+        && c.keys().hasAll(['strategy','initialCapital','periodicContribution','frequency','currency','assetId','allocations','periodPreset','startDate','endDate','compareMode'])
+        && c.keys().hasOnly(['strategy','initialCapital','periodicContribution','frequency','currency','assetId','allocations','periodPreset','startDate','endDate','compareMode'])
+        && c.strategy in ['PERIODIC_CONTRIBUTION','INITIAL_CAPITAL','DIVERSIFIED_PORTFOLIO','COMPARE_STRATEGIES']
+        && c.initialCapital is number && c.initialCapital >= 0 && c.initialCapital <= 1000000000
+        && c.periodicContribution is number && c.periodicContribution >= 0 && c.periodicContribution <= 1000000000
+        && c.initialCapital + c.periodicContribution > 0
+        && c.frequency in ['MONTHLY','QUARTERLY','ANNUAL'] && c.currency in ['USD','ARS']
+        && c.assetId in ['SPY','QQQ','AGG','GLD','AL30','MERVAL'] && allocations(c.allocations)
+        && c.periodPreset in ['3Y','5Y','ALL','CUSTOM']
+        && c.startDate is string && (c.startDate == '' || validDate(c.startDate))
+        && c.endDate is string && (c.endDate == '' || validDate(c.endDate))
+        && (c.periodPreset != 'CUSTOM' || (validDate(c.startDate) && validDate(c.endDate) && c.startDate <= c.endDate))
+        && c.compareMode in ['LUMP_SUM_SAME_TOTAL','LUMP_SUM_SAME_INITIAL'];
+    }
+    function validBacktest(b) {
+      return b.keys().hasAll(['name','config','createdAt','updatedAt']) && b.keys().hasOnly(['name','config','createdAt','updatedAt','unit']) && (!('unit' in b) || b.unit == 'major')
+        && b.name is string && b.name.size() > 0 && b.name.size() <= 100
+        && validBacktestConfig(b.config) && b.createdAt is timestamp && b.updatedAt == request.time;
+    }
+    match /users/{uid}/backtests/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && validBacktest(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if owner(uid) && validBacktest(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    // Phase 4. All amounts use major currency units; no implicit FX conversions.
+    function currency(c) { return c in ['ARS','USD','BRL','CLP','UYU','PYG','BOB','PEN','COP','MXN','CRC','DOP','GTQ','HNL','NIO','VES']; }
+    function amount(a) { return a is number && a >= 0 && a <= 1000000000; }
+    function num(n,lo,hi) { return n is number && n >= lo && n <= hi; }
+    function str(v,n) { return v is string && v.size() <= n; }
+    function name(v) { return str(v,100) && v.size() > 0 && v.matches('.*[^ ].*'); }
+    function frequency(f) { return f in ['DAILY','WEEKLY','BIWEEKLY','MONTHLY','QUARTERLY','SEMI_ANNUALLY','YEARLY']; }
+    function common(d) { return name(d.name) && currency(d.currency) && d.unit == 'major' && d.createdAt is timestamp && d.updatedAt == request.time; }
+    function goal(d) {
+      return d.keys().hasAll(['name','currency','unit','createdAt','updatedAt','targetAmount','periodicContribution','deadlineYears','targetMonths','currentAmount','selectedType','status','assumedInflation','assumedReturnRate'])
+        && d.keys().hasOnly(['name','currency','unit','createdAt','updatedAt','targetAmount','periodicContribution','deadlineYears','targetMonths','currentAmount','selectedType','status','assumedInflation','assumedReturnRate'])
+        && common(d) && amount(d.targetAmount) && d.targetAmount > 0 && amount(d.periodicContribution) && amount(d.currentAmount)
+        && num(d.deadlineYears,0.083333333333,100) && d.targetMonths is int && num(d.targetMonths,1,1200)
+        && num(d.assumedInflation,0,1000) && num(d.assumedReturnRate,0,100)
+        && d.status in ['ACTIVO','COMPLETADO','PAUSADO','ARCHIVADO']
+        && d.selectedType in ['TRAVEL','CAR','HOME','EMERGENCY_FUND','RETIREMENT','EDUCATION','GENERAL','BUSINESS','WEDDING','TECHNOLOGY','DEBT_PAYOFF','OTHER'];
+    }
+    match /users/{uid}/goals/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && goal(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if owner(uid) && goal(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.currency == resource.data.currency;
+      match /contributions/{contributionId} {
+        allow read, delete: if owner(uid);
+        allow create: if owner(uid) && exists(/databases/$(database)/documents/users/$(uid)/goals/$(id))
+          && request.resource.data.keys().hasAll(['amount','currency','unit','contributionDate','note','createdAt'])
+          && request.resource.data.keys().hasOnly(['amount','currency','unit','contributionDate','note','createdAt'])
+          && amount(request.resource.data.amount) && request.resource.data.amount > 0 && validDate(request.resource.data.contributionDate)
+          && str(request.resource.data.note,500) && request.resource.data.unit == 'major'
+          && request.resource.data.currency == get(/databases/$(database)/documents/users/$(uid)/goals/$(id)).data.currency
+          && request.resource.data.createdAt == request.time;
+      }
+    }
+    function budget(d) {
+      return d.keys().hasAll(['name','currency','unit','createdAt','updatedAt','period','month','totalIncome','totalExpenses'])
+        && d.keys().hasOnly(['name','currency','unit','createdAt','updatedAt','period','month','totalIncome','totalExpenses'])
+        && common(d) && d.period == 'MONTHLY' && d.month is string && d.month.matches('^(19|20)[0-9]{2}-(0[1-9]|1[0-2])$')
+        && num(d.totalIncome,0,1000000000000) && num(d.totalExpenses,0,1000000000000);
+    }
+    function entry(e) {
+      return e.keys().hasAll(['name','amount','frequency','kind','currency','unit'])
+        && e.keys().hasOnly(['name','amount','frequency','kind','currency','unit','category','type','isVariable','isEssential','notes','targetFund','currentBalance','goalId','targetAmount','targetDate'])
+        && name(e.name) && amount(e.amount) && frequency(e.frequency) && currency(e.currency) && e.unit == 'major'
+        && e.kind in ['incomes','expenses','savings','goals']
+        && (!('category' in e) || str(e.category,60)) && (!('type' in e) || e.type in ['FIXED','VARIABLE','EMERGENCY_FUND','OPPORTUNITY','RETIREMENT','INVESTMENTS','GENERAL','OTHER'])
+        && (e.kind != 'expenses' || (e.type in ['FIXED','VARIABLE'] && str(e.category,60)))
+        && (!('isVariable' in e) || e.isVariable is bool) && (!('isEssential' in e) || e.isEssential is bool)
+        && (!('notes' in e) || str(e.notes,500)) && (!('targetFund' in e) || amount(e.targetFund))
+        && (!('currentBalance' in e) || amount(e.currentBalance)) && (!('goalId' in e) || str(e.goalId,150))
+        && (!('targetAmount' in e) || amount(e.targetAmount)) && (!('targetDate' in e) || validDate(e.targetDate));
+    }
+    match /users/{uid}/budgets/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && budget(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if owner(uid) && budget(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+      match /entries/{entryId} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && entry(request.resource.data)
+          && request.resource.data.currency == getAfter(/databases/$(database)/documents/users/$(uid)/budgets/$(id)).data.currency
+          && (!('goalId' in request.resource.data) || request.resource.data.goalId == ''
+            || request.resource.data.currency == get(/databases/$(database)/documents/users/$(uid)/goals/$(request.resource.data.goalId)).data.currency);
+      }
+    }
+    function pause(p) { return p is map && p.keys().hasAll(['startYear','endYear']) && p.keys().hasOnly(['startYear','endYear']) && num(p.startYear,1,100) && num(p.endYear,p.startYear,100); }
+    function withdrawal(w) { return w is map && w.keys().hasAll(['startYear','annualAmount']) && w.keys().hasOnly(['startYear','annualAmount']) && num(w.startYear,1,100) && amount(w.annualAmount); }
+    function pauseList(a) { return a is list && a.size() <= 10
+      && (a.size() <= 0 || pause(a[0]))
+      && (a.size() <= 1 || pause(a[1]))
+      && (a.size() <= 2 || pause(a[2]))
+      && (a.size() <= 3 || pause(a[3]))
+      && (a.size() <= 4 || pause(a[4]))
+      && (a.size() <= 5 || pause(a[5]))
+      && (a.size() <= 6 || pause(a[6]))
+      && (a.size() <= 7 || pause(a[7]))
+      && (a.size() <= 8 || pause(a[8]))
+      && (a.size() <= 9 || pause(a[9]))
+      ; }
+    function withdrawalList(a) { return a is list && a.size() <= 10
+      && (a.size() <= 0 || withdrawal(a[0]))
+      && (a.size() <= 1 || withdrawal(a[1]))
+      && (a.size() <= 2 || withdrawal(a[2]))
+      && (a.size() <= 3 || withdrawal(a[3]))
+      && (a.size() <= 4 || withdrawal(a[4]))
+      && (a.size() <= 5 || withdrawal(a[5]))
+      && (a.size() <= 6 || withdrawal(a[6]))
+      && (a.size() <= 7 || withdrawal(a[7]))
+      && (a.size() <= 8 || withdrawal(a[8]))
+      && (a.size() <= 9 || withdrawal(a[9]))
+      ; }
+    function retirement(r) { return r is map && r.keys().hasAll(['currentAge','targetAge','safeWithdrawalRate']) && r.keys().hasOnly(['currentAge','targetAge','safeWithdrawalRate']) && num(r.currentAge,18,95) && num(r.targetAge,r.currentAge+1,100) && num(r.safeWithdrawalRate,0.1,20); }
+    function projectionInput(i) {
+      return i is map && i.keys().hasAll(['initialCapital','periodicContribution','contributionFrequency','durationYears','expectedAnnualRate','annualInflationRate','currency'])
+        && i.keys().hasOnly(['initialCapital','periodicContribution','contributionFrequency','durationYears','expectedAnnualRate','annualInflationRate','currency','contributionGrowthStrategy','annualContributionGrowthRate','compoundingFrequency','pauses','withdrawals','targetGoalAmount','retirement'])
+        && amount(i.initialCapital) && amount(i.periodicContribution) && frequency(i.contributionFrequency) && currency(i.currency)
+        && num(i.durationYears,1,100) && num(i.expectedAnnualRate,-99,100) && num(i.annualInflationRate,0,1000)
+        && (!('contributionGrowthStrategy' in i) || i.contributionGrowthStrategy in ['CONSTANT','GROWING'])
+        && (!('annualContributionGrowthRate' in i) || num(i.annualContributionGrowthRate,0,100))
+        && (!('compoundingFrequency' in i) || frequency(i.compoundingFrequency))
+        && (!('pauses' in i) || pauseList(i.pauses)) && (!('withdrawals' in i) || withdrawalList(i.withdrawals))
+        && (!('targetGoalAmount' in i) || amount(i.targetGoalAmount)) && (!('retirement' in i) || retirement(i.retirement));
+    }
+    function projection(d) {
+      return d.keys().hasAll(['name','currency','unit','createdAt','updatedAt','initialCapital','periodicContribution','frequency','years','assumedRate','assumedInflation','input'])
+        && d.keys().hasOnly(['name','currency','unit','createdAt','updatedAt','initialCapital','periodicContribution','frequency','years','assumedRate','assumedInflation','input','compoundingFrequency'])
+        && common(d) && projectionInput(d.input) && d.currency == d.input.currency && d.initialCapital == d.input.initialCapital
+        && d.periodicContribution == d.input.periodicContribution && d.frequency == d.input.contributionFrequency
+        && d.years == d.input.durationYears && d.assumedRate == d.input.expectedAnnualRate && d.assumedInflation == d.input.annualInflationRate
+        && (!('compoundingFrequency' in d) || frequency(d.compoundingFrequency));
+    }
+    match /users/{uid}/projections/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && projection(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if owner(uid) && projection(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    match /users/{uid}/preferences/alerts {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && request.resource.data.keys().hasAll(['goalReminders','contributionReminders','budgetAlerts','reviewReminders'])
+        && request.resource.data.keys().hasOnly(['goalReminders','contributionReminders','budgetAlerts','reviewReminders'])
+        && request.resource.data.goalReminders is bool && request.resource.data.contributionReminders is bool
+        && request.resource.data.budgetAlerts is bool && request.resource.data.reviewReminders is bool;
+    }
+    match /users/{uid}/alerts/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && request.resource.data.keys().hasAll(['category','level','status','message','actionUrl','createdAt','readAt'])
+        && request.resource.data.keys().hasOnly(['category','level','status','message','actionUrl','createdAt','readAt'])
+        && request.resource.data.category in ['OBJETIVOS','PRESUPUESTO','APORTES','VENCIMIENTOS','PLANIFICACION','SISTEMA']
+        && request.resource.data.level in ['INFO','ATENCION','IMPORTANTE'] && request.resource.data.status == 'UNREAD'
+        && str(request.resource.data.message,1000) && request.resource.data.message.size() > 0 && str(request.resource.data.actionUrl,250)
+        && request.resource.data.actionUrl.matches('^/(planificador|presupuesto)[?]id=[a-zA-Z0-9_-]+$')
+        && request.resource.data.createdAt == request.time && request.resource.data.readAt == null;
+      allow update: if owner(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','readAt'])
+        && request.resource.data.status in ['READ','DISMISSED']
+        && (request.resource.data.readAt == resource.data.readAt || request.resource.data.readAt == request.time);
     }
     match /{document=**} { allow read, write: if false; }
   }

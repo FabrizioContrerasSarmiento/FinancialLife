@@ -1,6 +1,18 @@
-# FinancialLife UMAI — Fase 1
+# FinancialLife UMAI — Fase 4
 
 Versión académica de FinLife con Next.js App Router, TypeScript, React, Tailwind CSS, Firebase Authentication y Cloud Firestore. Vercel es el destino previsto; no se realizó deploy.
+
+## Planificación, historial y cuenta
+
+Migrados del frontend original: planificador de metas, presupuesto, proyecciones/retiro, conversor manual, dashboard de planes, historial unificado, cuenta, recuperación y alertas. Persistencia Firebase por UID con guardado explícito. Consultá [cobertura](docs/cobertura-finlife.md) y [Fase 4](docs/fase-4.md) para archivos, verificaciones y diferencias. Reglas aún sin publicar; prueba remota pendiente. Asistente sin proveedor.
+
+## Inversiones y backtesting
+
+Migrados del nuevo commit `39e957f`: educación de inversiones, widget TradingView, exploración y comparación de activos, carteras y backtesting educativo. Historial de estrategias con guardado explícito por UID. Ver [Fase 3](docs/fase-3.md) para datos, límites, nuevas reglas a publicar y verificación manual.
+
+## Home y calculadoras
+
+Home original migrada y ampliada, ocho calculadoras originales y una interfaz de préstamos con su motor de amortización. Consultá [Fase 2](docs/fase-2.md) para el inventario, límites y verificación manual de cada herramienta.
 
 ## Inicio
 
@@ -19,12 +31,12 @@ Completá las seis variables de `.env.example` con la configuración Web de Fire
 
 - `/registro`: email/password, confirmación de contraseña y Google.
 - `/login`: email/password y Google; conserva un destino local mediante `next`.
-- `/dashboard`: ingresos, gastos, balance y alta, listado, edición y eliminación de movimientos, en ARS.
+- `/dashboard`: ingresos, gastos, balance y alta, listado, edición y eliminación de movimientos, separados por moneda y mes, junto al resumen original de planes.
 - Logout y navegación según sesión. Menú móvil y desplegable de herramientas.
 - Estados de sesión, carga, lista vacía, errores y confirmación de eliminación.
 - Una suscripción de Firestore por usuario, limpiada al cambiar sesión.
 
-Los documentos están en `users/{uid}/transactions/{id}` y contienen `type` (`income`/`expense`), `amount`, `category`, `description`, `date` (`YYYY-MM-DD`) y `createdAt` (timestamp del servidor, inmutable). El monto debe ser positivo, de hasta 1.000.000.000 y con hasta dos decimales. Las categorías admiten 60 caracteres y las descripciones 500. Las fechas admitidas van de 1900 a 2099.
+Los documentos están en `users/{uid}/transactions/{id}` y contienen `type` (`income`/`expense`), `amount`, `category`, `description`, `date` (`YYYY-MM-DD`), `currency`, `unit: major` y `createdAt` (timestamp del servidor, inmutable). El monto debe ser positivo, de hasta 1.000.000.000 y con hasta dos decimales. Las categorías admiten 60 caracteres y las descripciones 500. Las fechas admitidas van de 1900 a 2099.
 
 ## Firebase Console: pasos manuales
 
@@ -33,7 +45,7 @@ En el proyecto `financiallife-e5050`:
 1. Authentication → Sign-in method: habilitar Email/Password y Google. Configurar email de soporte de Google.
 2. Authentication → Settings → Authorized domains: agregar `localhost` para desarrollo y el dominio final que se utilice en Vercel. No pegar URLs con rutas.
 3. Crear Cloud Firestore si todavía no existe, elegir la región y usar modo de producción.
-4. Publicar las reglas de este repositorio antes de usar movimientos.
+4. Publicar las reglas de este repositorio antes de usar movimientos, planes, historial y alertas. Ver colecciones y prueba entre cuentas en docs/fase-4.md.
 5. En Vercel, cuando se decida desplegar, configurar las seis variables Web de `.env.example` y autorizar ese dominio en Firebase.
 
 No se han activado proveedores, publicado reglas ni creado datos remotos desde esta tarea.
@@ -74,7 +86,7 @@ Referencia: `FabrizioContrerasSarmiento/FinLife`, frontend leído sin modificarl
 - Portada existente conservada, retirando su Header/Footer duplicados y actualizando el estado de fase.
 - Dashboard: adaptación de la cabecera y tarjetas de `BudgetHeader`/`BudgetMetrics` al ABM. No es una copia del presupuesto completo del original.
 - El original consultado no contiene login funcional ni dashboard autenticado: esos formularios son nuevos con su lenguaje visual. Su `/registro` era una página informativa para invitados.
-- Calculadoras, TradingView, IA, pagos, planificador y pestañas avanzadas de presupuesto quedan fuera de esta fase. El menú los identifica como próximos; no enlaza a rutas inexistentes.
+- Calculadoras migradas en Fase 2: ver `docs/fase-2.md`. TradingView e inversiones se incorporaron en Fase 3; IA, pagos y planificador completo continúan pendientes.
 
 Las páginas y metadata permanecen en Server Components; AuthProvider, formularios, navegación interactiva y dashboard usan Client Components por Firebase, suscripciones y eventos. Header/Footer se montan una sola vez en el layout global.
 

@@ -2,7 +2,11 @@ import { addDoc, collection, deleteDoc, doc, serverTimestamp, updateDoc } from "
 import { getFirebaseServices } from "@/lib/firebase";
 import type { TransactionInput } from "@/types/transaction";
 
+import { CurrencyRegistry } from "@/lib/currency/registry";
+
 export function validateTransaction(value: TransactionInput): string | null {
+  if (!CurrencyRegistry.isSupportedCurrency(value.currency) || value.unit !== "major") return "Moneda o unidad inválida.";
+  if (["CLP", "PYG"].includes(value.currency) && !Number.isInteger(value.amount)) return "Esta moneda utiliza importes enteros.";
   if (!["income", "expense"].includes(value.type)) return "Tipo inválido.";
   if (!Number.isFinite(value.amount) || value.amount <= 0 || value.amount > 1000000000 || Math.abs(value.amount * 100 - Math.round(value.amount * 100)) > 0.00001) return "El monto debe ser positivo, hasta 1.000.000.000 y con un máximo de 2 decimales.";
   if (!value.category.trim() || value.category.length > 60) return "La categoría debe tener entre 1 y 60 caracteres.";

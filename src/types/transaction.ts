@@ -1,4 +1,7 @@
+import type { CurrencyCode } from "@/lib/currency/types";
 export type TransactionInput = {
+  currency: CurrencyCode;
+  unit: "major";
   type: "income" | "expense";
   amount: number;
   category: string;

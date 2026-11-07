@@ -1,0 +1,16 @@
+import Link from "next/link";
+export function PlanningSection() {
+ return <section id="planificacion" className="py-20 sm:py-28 bg-surface-subtle border-b border-line-subtle"><div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+  <div className="lg:col-span-5"><p className="font-mono text-xs uppercase tracking-widest text-electric-blue">{"// PLANIFICACIÓN Y PRESUPUESTO"}</p><h2 className="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight">Un plan empieza por tus números.</h2><p className="mt-6 text-text-secondary leading-relaxed">Separá lo que ya ocurrió de lo que querés alcanzar. Registrá movimientos en tu cuenta y explorá objetivos con supuestos que podés ajustar.</p></div>
+  <div className="lg:col-span-7 divide-y divide-line-subtle">
+   <div className="pb-8"><h3 className="text-xl font-bold">Tu presupuesto personal</h3><p className="my-3 text-text-secondary">Distribuí ingresos, gastos, ahorro y metas. Compará lo planificado con tus movimientos.</p><Link href="/presupuesto" className="font-mono text-sm text-electric-blue underline">Abrir mi presupuesto →</Link></div>
+   <div className="pt-8"><h3 className="text-xl font-bold">Tus objetivos, paso a paso</h3><p className="my-3 text-text-secondary">Calculá aportes y plazos para un viaje, un auto o una meta personal.</p><Link href="/planificador" className="font-mono text-sm text-electric-blue underline">Planificar una meta →</Link></div>
+  </div></div></section>;
+}
+export function EducationSection() {
+ return <section id="educacion" className="py-20 sm:py-28"><div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <p className="font-mono text-xs uppercase tracking-widest text-electric-blue">{"// EDUCACIÓN E INVERSIONES"}</p><h2 className="mt-4 mb-12 text-3xl sm:text-4xl font-extrabold tracking-tight">Entender antes de decidir.</h2><div className="flex flex-wrap gap-6 mb-8 text-sm font-mono text-electric-blue"><Link href="/inversiones" className="underline">Conocer inversiones →</Link><Link href="/mercados" className="underline">Explorar mercados →</Link><Link href="/backtesting" className="underline">Backtesting educativo →</Link></div>
+  <div className="grid md:grid-cols-3 gap-10">
+   {[{title:"Interés y reinversión",text:"El interés compuesto suma rendimientos al capital. Compará aportes y crecimiento usando una tasa hipotética; una proyección no garantiza retornos.",href:"/calculadoras/interes-compuesto",link:"Simular una inversión"},{title:"Nominal no es real",text:"Un monto mayor puede comprar menos. La inflación permite comparar cuánto poder de compra conserva tu dinero con el tiempo.",href:"/calculadoras/inflacion",link:"Explorar poder adquisitivo"},{title:"Cuotas y costo total",text:"Una cuota pequeña puede implicar un plazo largo. Revisá capital, intereses y saldo antes de comparar alternativas. La simulación no incluye comisiones ni impuestos.",href:"/calculadoras/prestamos",link:"Simular cuotas"}].map(item => <article key={item.href} className="border-t border-line-strong pt-6"><h3 className="text-xl font-bold">{item.title}</h3><p className="my-4 text-sm leading-relaxed text-text-secondary">{item.text}</p><Link href={item.href} className="font-mono text-xs text-electric-blue underline">{item.link} →</Link></article>)}
+  </div></div></section>;
+}

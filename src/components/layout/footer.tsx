@@ -27,7 +27,7 @@ export function Footer() {
 
             <div className="font-mono text-xs text-electric-blue flex items-center gap-2 pt-2">
               <span className="w-2 h-2 rounded-full bg-electric-blue animate-pulse" />
-              <span>SISTEMA MODULAR V0.1 — FASE 1</span>
+              <span>PLANIFICACIÓN FINANCIERA PERSONAL</span>
             </div>
           </div>
 
@@ -37,10 +37,16 @@ export function Footer() {
               Herramientas
             </h4>
             <ul className="space-y-2 text-sm text-text-inverse-muted">
+              <li><Link href="/inversiones" className="hover:text-white">Inversiones</Link></li><li><Link href="/mercados" className="hover:text-white">Mercados</Link></li><li><Link href="/backtesting" className="hover:text-white">Backtesting</Link></li>
+              <li><Link href="/calculadoras" className="hover:text-white">Calculadoras y simuladores</Link></li>
+              <li><Link href="/presupuesto" className="hover:text-white">Presupuesto</Link></li>
+              <li><Link href="/planificador" className="hover:text-white">Objetivos</Link></li>
+              <li><Link href="/proyecciones" className="hover:text-white">Proyecciones y retiro</Link></li>
+              <li><Link href="/historial" className="hover:text-white">Historial</Link></li>
               <li><Link href="/dashboard" className="hover:text-white">Movimientos</Link></li>
               <li><Link href="/login" className="hover:text-white">Iniciar sesión</Link></li>
               <li><Link href="/registro" className="hover:text-white">Crear cuenta</Link></li>
-              <li><Link href="/#propuesta" className="hover:text-white">La propuesta</Link></li>
+              <li><Link href="/#manifiesto" className="hover:text-white">La propuesta</Link></li>
             </ul>
           </div>
 

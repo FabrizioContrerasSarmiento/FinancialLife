@@ -45,6 +45,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
       <button className="action" disabled={busy || !!configurationError}>{busy ? "Procesando…" : register ? "Crear cuenta" : "Ingresar"}</button>
     </form>
     <button type="button" className="action secondary mt-4 w-full" onClick={google} disabled={busy || !!configurationError}>Continuar con Google</button>
+    {!register && <Link className="mt-4 block text-sm text-electric-blue underline" href="/forgot-password">Recuperar contraseña</Link>}
     <p className="mt-6 text-sm">{register ? "¿Ya tenés cuenta?" : "¿Primera vez?"} <Link className="text-electric-blue underline" href={`${register ? "/login" : "/registro"}?next=${encodeURIComponent(destination)}`}>{register ? "Iniciar sesión" : "Registrarte"}</Link></p>
   </section></main>;
 }
