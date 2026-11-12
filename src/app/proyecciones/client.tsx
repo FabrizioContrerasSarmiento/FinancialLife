@@ -13,6 +13,7 @@ import {
   calculateLongTermProjection,
 } from "@/lib/projections";
 import { SavePlanButton } from "@/components/persistence";
+import { AIAnalyzeButton } from "@/components/assistant";
 import { persistenceService } from "@/lib/persistence";
 import {
   ProjectionHeader,
@@ -126,11 +127,15 @@ export default function ProyeccionesPage() {
               </div>
             ) : <div />}
 
-            <SavePlanButton
+            <div className="flex flex-wrap gap-2"><AIAnalyzeButton tool="Proyección financiera" origin="/proyecciones" parameters={{...input}} results={{...result}}/><SavePlanButton
               defaultName={`Proyección ${input.durationYears} Años (${input.currency})`}
               itemTypeLabel="proyección"
               onSave={handleSaveProjection}
-            />
+              draftKey="existing-projection"
+              returnPath="/proyecciones"
+              draft={{input}}
+              onRestoreDraft={(value)=>setInput((value as {input:LongTermProjectionInput}).input)}
+            /></div>
           </div>
 
           {/* Interactive Simulation Inputs Panel (Configure first) */}

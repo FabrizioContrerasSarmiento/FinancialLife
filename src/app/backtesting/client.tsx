@@ -18,6 +18,7 @@ import {
   BacktestingWhatIf,
 } from "@/components/backtesting";
 import { SavePlanButton } from "@/components/persistence";
+import { AIAnalyzeButton } from "@/components/assistant";
 import { saveBacktest, loadBacktest } from "@/lib/backtesting/storage";
 import { useAuth } from "@/components/auth-context";
 import { friendlyError } from "@/lib/errors";
@@ -153,11 +154,15 @@ function BacktestWorkspace() {
               </div>
             ) : <div />}
 
-            <SavePlanButton
+            <div className="flex flex-wrap gap-2">{result&&<AIAnalyzeButton tool="Backtesting" origin="/backtesting" parameters={{strategy:config.strategy,assetId:config.assetId,initialCapital:config.initialCapital,periodicContribution:config.periodicContribution,frequency:config.frequency,currency:config.currency,startDate:config.startDate,endDate:config.endDate}} results={{...result}}/>}<SavePlanButton
               defaultName={`Backtest ${config.strategy === "PERIODIC_CONTRIBUTION" ? "DCA" : "Lump Sum"} (${config.assetId || "Cartera"})`}
               itemTypeLabel="estrategia"
               onSave={handleSaveBacktest}
-            />
+              draftKey="existing-backtest"
+              returnPath="/backtesting"
+              draft={{config,demoEnabled}}
+              onRestoreDraft={(value)=>{const p=value as {config:ConfigType;demoEnabled:boolean};setConfig(p.config);setDemoEnabled(p.demoEnabled);}}
+            /></div>
           </div>
 
           {loadError && <p role="alert" className="notice-error">{loadError}</p>}

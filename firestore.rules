@@ -179,6 +179,23 @@ service cloud.firestore {
       allow create: if owner(uid) && projection(request.resource.data) && request.resource.data.createdAt == request.time;
       allow update: if owner(uid) && projection(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
     }
+    function savedItem(d) {
+      return d.keys().hasAll(['name','toolId','toolLabel','category','route','currency','resultSummary','parametersJson','resultJson','version','unit','createdAt','updatedAt'])
+        && d.keys().hasOnly(['name','toolId','toolLabel','category','route','currency','resultSummary','parametersJson','resultJson','version','unit','createdAt','updatedAt'])
+        && name(d.name) && name(d.toolLabel) && currency(d.currency) && d.unit == 'major' && d.version == 1
+        && d.category in ['CALCULATOR','PLANNER','INVESTMENT']
+        && d.toolId in ['compound-interest','savings','inflation','loans','car','trip','retirement','emergency-fund','goal-calculator','currency-converter','portfolio-simulator','asset-comparison','asset-exploration']
+        && d.route in ['/calculadoras/interes-compuesto','/calculadoras/ahorro','/calculadoras/inflacion','/calculadoras/prestamos','/calculadoras/auto','/calculadoras/viaje','/calculadoras/jubilacion','/calculadoras/fondo-emergencia','/calculadoras/objetivo','/calculadoras/conversor','/mercados']
+        && str(d.resultSummary,500) && d.resultSummary.size() > 0
+        && str(d.parametersJson,100000) && d.parametersJson.size() > 1
+        && str(d.resultJson,100000) && d.resultJson.size() > 1
+        && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
+    match /users/{uid}/savedItems/{id} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && savedItem(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if owner(uid) && savedItem(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+    }
     match /users/{uid}/preferences/alerts {
       allow read, delete: if owner(uid);
       allow create, update: if owner(uid) && request.resource.data.keys().hasAll(['goalReminders','contributionReminders','budgetAlerts','reviewReminders'])

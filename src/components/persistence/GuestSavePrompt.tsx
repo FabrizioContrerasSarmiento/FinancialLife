@@ -10,13 +10,15 @@ export interface GuestSavePromptProps {
   onClose: () => void;
   title?: string;
   toolName?: string;
+  returnPath?: string;
 }
 
 export function GuestSavePrompt({
   isOpen,
   onClose,
-  title = "Podés guardar este plan creando una cuenta gratuita.",
+  title = "Iniciá sesión o creá una cuenta para guardar este resultado",
   toolName = "este plan",
+  returnPath = "/mis-guardados",
 }: GuestSavePromptProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -61,9 +63,9 @@ export function GuestSavePrompt({
             {title}
           </h3>
           <p className="text-sm text-text-muted leading-relaxed">
-            Creá una cuenta para guardar {toolName}, consultar tu historial
-            en cualquier momento y comparar tus planes a lo largo del tiempo.
-            Todas las herramientas continúan siendo 100% gratuitas y de libre uso.
+            Tu trabajo queda conservado temporalmente en este dispositivo. Después
+            de autenticarte volverás a esta herramienta para revisar y confirmar
+            el guardado de {toolName}. No se guardará automáticamente.
           </p>
         </div>
 
@@ -77,7 +79,10 @@ export function GuestSavePrompt({
             Seguir sin guardar
           </Button>
 
-          <Link href={`/login?mode=register&next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/historial")}`} className="action order-1 sm:order-2">
+          <Link href={`/login?next=${encodeURIComponent(returnPath)}`} className="action secondary order-1 sm:order-2">
+              <span>Iniciar sesión</span>
+          </Link>
+          <Link href={`/login?mode=register&next=${encodeURIComponent(returnPath)}`} className="action order-1 sm:order-2">
               <span>Crear cuenta</span>
               <ArrowRight className="w-3.5 h-3.5 ml-1" />
           </Link>

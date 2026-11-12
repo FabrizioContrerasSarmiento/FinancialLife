@@ -13,6 +13,7 @@ import {
   Frequency,
 } from '@/lib/finance';
 import { TrendingUp, Layers, Award } from 'lucide-react';
+import { UniversalSaveButton } from '@/components/persistence';
 
 export default function InteresCompuestoPage() {
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
@@ -61,6 +62,7 @@ export default function InteresCompuestoPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de interés compuesto"
+      saveAction={<UniversalSaveButton toolId="compound-interest" toolLabel="Interés compuesto" category="CALCULATOR" route="/calculadoras/interes-compuesto" currency={currency} defaultName="Proyección de interés compuesto" resultSummary={`Capital final: ${formatCurrency(result.finalBalance, currency)} · ${years} años · ${formatPercent(annualRate)}`} parameters={{currency,initialCapital,monthlyContribution,annualRate,years,compoundingFrequency}} result={{...result}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setInitialCapital(Number(p.initialCapital));setMonthlyContribution(Number(p.monthlyContribution));setAnnualRate(Number(p.annualRate));setYears(Number(p.years));setCompoundingFrequency(p.compoundingFrequency as Frequency);}} />}
       disclaimer="Esta herramienta realiza una proyección puramente matemática con capitalización regular. Las tasas de rendimiento del mercado financiero varían en el tiempo y no garantizan ganancias fijas."
       inputs={
         <>

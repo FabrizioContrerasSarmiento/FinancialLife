@@ -10,6 +10,7 @@ import {
 import { CurrencyCode, formatCurrency } from '@/lib/formatting';
 import { calculateSavings, SavingsInput } from '@/lib/finance';
 import { PiggyBank, Target, Calendar, CheckCircle } from 'lucide-react';
+import { UniversalSaveButton } from '@/components/persistence';
 
 export default function AhorroPage() {
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
@@ -68,6 +69,7 @@ export default function AhorroPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de ahorro"
+      saveAction={<UniversalSaveButton toolId="savings" toolLabel="Ahorro mensual" category="CALCULATOR" route="/calculadoras/ahorro" currency={currency} defaultName="Plan de ahorro" resultSummary={calculationMode === 'by_target' ? `Aporte requerido: ${formatCurrency(result.monthlySavings, currency)} por mes` : `Total proyectado: ${formatCurrency(result.futureTotal, currency)}`} parameters={{currency,calculationMode,targetAmount,currentSavings,targetMonths,monthlyContribution,annualRate}} result={{...result}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setCalculationMode(p.calculationMode as 'by_target'|'by_contribution');setTargetAmount(Number(p.targetAmount));setCurrentSavings(Number(p.currentSavings));setTargetMonths(Number(p.targetMonths));setMonthlyContribution(Number(p.monthlyContribution));setAnnualRate(Number(p.annualRate));}} />}
       inputs={
         <>
           {/* Mode Selector */}

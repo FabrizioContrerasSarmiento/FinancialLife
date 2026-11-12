@@ -8,6 +8,7 @@ import {
 import { CurrencyCode, formatCurrency } from '@/lib/formatting';
 import { calculateCar } from '@/lib/finance';
 import { Car, Fuel, Shield, Wrench, AlertCircle, Coins } from 'lucide-react';
+import { UniversalSaveButton } from '@/components/persistence';
 
 export default function AutoPage() {
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
@@ -47,6 +48,7 @@ export default function AutoPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de compra de auto"
+      saveAction={<UniversalSaveButton toolId="car" toolLabel="Compra de auto" category="PLANNER" route="/calculadoras/auto" currency={currency} defaultName="Plan para comprar un auto" resultSummary={`Costo de adquisición: ${formatCurrency(result.totalAcquisitionCost, currency)} · Ahorro mensual: ${formatCurrency(result.requiredMonthlySavings, currency)}`} parameters={{currency,vehiclePrice,transferExpenses,currentSavings,targetMonths,monthlyInsurance,monthlyFuel,monthlyTaxes,monthlyMaintenanceAndGarage}} result={{...result,totalMonthlyPostPurchaseCost,annualMaintenanceCost}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setVehiclePrice(Number(p.vehiclePrice));setTransferExpenses(Number(p.transferExpenses));setCurrentSavings(Number(p.currentSavings));setTargetMonths(Number(p.targetMonths));setMonthlyInsurance(Number(p.monthlyInsurance));setMonthlyFuel(Number(p.monthlyFuel));setMonthlyTaxes(Number(p.monthlyTaxes));setMonthlyMaintenanceAndGarage(Number(p.monthlyMaintenanceAndGarage));}} />}
       inputs={
         <>
           <NumberInput
@@ -80,7 +82,7 @@ export default function AutoPage() {
           />
 
           <div className="space-y-1.5">
-            <div className="flex justify-between items-baseline">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <label htmlFor="target-months-slider" className="font-mono text-xs font-bold uppercase tracking-wider text-dark">
                 Plazo de Compra: {targetMonths} meses ({Math.floor(targetMonths / 12)}a {targetMonths % 12}m)
               </label>

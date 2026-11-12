@@ -25,7 +25,8 @@ import {
 } from "@/lib/goals";
 import { SavePlanButton } from "@/components/persistence";
 import { GoalTracking } from "@/components/goals";
-import { persistenceService } from "@/lib/persistence";
+import { persistenceService, type GoalStatus } from "@/lib/persistence";
+import { AIAnalyzeButton } from "@/components/assistant";
 import {
   Target,
   Plane,
@@ -65,6 +66,7 @@ export default function PlanificadorPage() {
   const [expectedAnnualRate, setExpectedAnnualRate] = useState<number>(6.0);
   const [loadedPlanName, setLoadedPlanName] = useState<string | null>(null);
   const [loadedGoalId, setLoadedGoalId] = useState<string | null>(null);
+  const [goalStatus, setGoalStatus] = useState<GoalStatus>("ACTIVO");
 
   const router = useRouter();
   const [savedId, setSavedId] = useState<string | undefined>();
@@ -87,6 +89,7 @@ export default function PlanificadorPage() {
         setTargetMonths(saved.targetMonths ?? Math.round(saved.deadlineYears * 12)); setCurrentAmount(saved.currentAmount ?? 0);
         setSelectedType((saved.selectedType ?? "GENERAL") as GoalType); setPeriodicContribution(saved.periodicContribution);
         setAnnualInflationRate(saved.assumedInflation); setExpectedAnnualRate(saved.assumedReturnRate); setLoadedGoalId(saved.id);
+      setGoalStatus(saved.status);
       setLoadedPlanName(saved.name); setSavedId(saved.id);
     }).catch(error => { if(active) setLoadError(friendlyError(error)); }).finally(() => { if(active) setLoadingPlan(false); });
     return () => { active = false; };
@@ -94,7 +97,7 @@ export default function PlanificadorPage() {
 
   const handleSaveGoal = async (name: string) => {
     const request = { name, targetAmount, currency, deadlineYears: targetMonths / 12, targetMonths, currentAmount, selectedType,
-      periodicContribution, assumedInflation: annualInflationRate, assumedReturnRate: expectedAnnualRate };
+      periodicContribution, assumedInflation: annualInflationRate, assumedReturnRate: expectedAnnualRate, status: goalStatus };
     const saved = savedId ? await persistenceService.updateGoal(savedId, request) : await persistenceService.createGoal(request);
     setSavedId(saved.id); setLoadedPlanName(saved.name); setLoadedGoalId(saved.id);
   };
@@ -242,6 +245,9 @@ export default function PlanificadorPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="planificador de objetivos"
+      saveAction={loadedGoalId
+        ? <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">Meta guardada</span>
+        : <AIAnalyzeButton tool="Planificador de objetivos" origin="/planificador" parameters={{selectedType,currency,targetAmount,targetMonths,currentAmount,periodicContribution,annualInflationRate,expectedAnnualRate}} results={{progressPercentage:plan.progressPercentage,requiredContribution:plan.requiredContribution,projectedFinalBalance:plan.projectedFinalBalance,gap:plan.gap,status:plan.statusLabel}}/>}
       disclaimer="Este simulador proyecta capital en base a matemática de valor tiempo del dinero. No garantiza rendimientos reales ni constituye asesoramiento de inversión. Las tasas e inflación son supuestos del usuario."
       inputs={
         <div className="space-y-6">
@@ -289,6 +295,10 @@ export default function PlanificadorPage() {
                 defaultName={goalName}
                 itemTypeLabel="objetivo"
                 onSave={handleSaveGoal}
+                draftKey="existing-goal"
+                returnPath="/planificador"
+                draft={{selectedType,goalName,targetAmount,currency,targetMonths,currentAmount,periodicContribution,annualInflationRate,expectedAnnualRate}}
+                onRestoreDraft={(value)=>{const p=value as {selectedType:GoalType;goalName:string;targetAmount:number;currency:CurrencyCode;targetMonths:number;currentAmount:number;periodicContribution:number;annualInflationRate:number;expectedAnnualRate:number};setSelectedType(p.selectedType);setGoalName(p.goalName);setTargetAmount(p.targetAmount);setCurrency(p.currency);setTargetMonths(p.targetMonths);setCurrentAmount(p.currentAmount);setPeriodicContribution(p.periodicContribution);setAnnualInflationRate(p.annualInflationRate);setExpectedAnnualRate(p.expectedAnnualRate);}}
               />
             </div>
 
@@ -435,6 +445,9 @@ export default function PlanificadorPage() {
               goalName={goalName}
               currency={currency}
               targetAmount={targetAmount}
+              category={selectedType}
+              status={goalStatus}
+              onStatusChange={setGoalStatus}
             />
           )}
           {/* Main Status & Trajectory Card */}

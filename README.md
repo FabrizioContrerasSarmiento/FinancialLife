@@ -1,4 +1,4 @@
-# FinancialLife UMAI — Fase 4
+# FinancialLife UMAI — pre-Fase 5
 
 Versión académica de FinLife con Next.js App Router, TypeScript, React, Tailwind CSS, Firebase Authentication y Cloud Firestore. Vercel es el destino previsto; no se realizó deploy.
 
@@ -6,9 +6,13 @@ Versión académica de FinLife con Next.js App Router, TypeScript, React, Tailwi
 
 Login con creación de cuenta integrada, ruta privada `/movimientos`, catálogos separados de calculadoras y planificadores y conversor con proveedor público. El acceso al proveedor está bloqueado en este entorno; se muestra indisponibilidad sin cotizaciones inventadas. Ver [problemas, soluciones y pruebas](docs/correcciones-pre-fase-5.md).
 
+## Asistente financiero con IA
+
+Migrado desde el commit original `39e957f`: misma pantalla, prompt educativo, rechazo de señales de compra/venta, respuesta única y fallback, ahora mediante un Route Handler Next.js y OpenRouter solo con modelos gratuitos. La clave queda en servidor, Firebase verifica la sesión sin confiar en UID del cliente y el envío exige consentimiento explícito. Se comprobó `openrouter/free` con respuestas reales; la prueba final fue servida por `dots-studio/dots-3-note-preview:free`. Consultá [configuración, seguridad, pruebas y diferencias](docs/asistente-ia.md).
+
 ## Planificación, historial y cuenta
 
-Migrados del frontend original: planificador de metas, presupuesto, proyecciones/retiro, conversor de monedas, dashboard de planes, historial unificado, cuenta, recuperación y alertas. Persistencia Firebase por UID con guardado explícito. Consultá [cobertura](docs/cobertura-finlife.md) y [Fase 4](docs/fase-4.md) para archivos, verificaciones y diferencias. Reglas aún sin publicar; prueba remota pendiente. Asistente sin proveedor.
+Migrados del frontend original: planificador de metas, presupuesto, proyecciones/retiro, conversor de monedas, dashboard de planes, historial unificado, cuenta, recuperación y alertas. Persistencia Firebase por UID con guardado explícito. Consultá [cobertura](docs/cobertura-finlife.md) y [Fase 4](docs/fase-4.md) para archivos, verificaciones y diferencias. Reglas aún sin publicar; prueba remota pendiente.
 
 ## Inversiones y backtesting
 
@@ -29,7 +33,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Completá las seis variables de `.env.example` con la configuración Web de Firebase. En el entorno de desarrollo actual ya están en `.env.local`, que permanece ignorado por Git. No hay variables nuevas pendientes. En otros equipos y en Vercel deben cargarse nuevamente. Las variables `NEXT_PUBLIC_*` son públicas en el navegador; nunca usar claves de Firebase Admin en ellas.
+Completá las seis variables de `.env.example` con la configuración Web de Firebase y agregá `OPENROUTER_API_KEY` y `OPENROUTER_MODEL=openrouter/free`. En el entorno de desarrollo actual ya están en `.env.local`, que permanece ignorado por Git. En otros equipos y en Vercel deben cargarse nuevamente. Las variables `NEXT_PUBLIC_*` son públicas en el navegador; la clave OpenRouter nunca debe llevar ese prefijo ni subirse al repositorio.
 
 ## Flujo implementado
 
@@ -50,9 +54,9 @@ En el proyecto `financiallife-e5050`:
 2. Authentication → Settings → Authorized domains: agregar `localhost` para desarrollo y el dominio final que se utilice en Vercel. No pegar URLs con rutas.
 3. Crear Cloud Firestore si todavía no existe, elegir la región y usar modo de producción.
 4. Publicar las reglas de este repositorio antes de usar movimientos, planes, historial y alertas. Ver colecciones y prueba entre cuentas en docs/fase-4.md.
-5. En Vercel, cuando se decida desplegar, configurar las seis variables Web de `.env.example` y autorizar ese dominio en Firebase.
+5. En Vercel, cuando se decida desplegar, configurar las seis variables Web, las dos variables OpenRouter de `.env.example` y autorizar ese dominio en Firebase.
 
-No se han activado proveedores, publicado reglas ni creado datos remotos desde esta tarea.
+No se han activado proveedores de Firebase, publicado reglas ni creado datos remotos desde esta tarea.
 
 ## Publicación de reglas
 
@@ -65,7 +69,7 @@ npx firebase-tools deploy --only firestore:rules --project financiallife-e5050
 
 Alternativa: copiar `firestore.rules` en Firebase Console → Firestore Database → Rules y pulsar **Publicar**. Revisar las reglas actuales antes de reemplazarlas si ese proyecto ya sirve a otra aplicación.
 
-AuthContext protege la interfaz y redirige visitantes; **las reglas protegen los datos**. No hay una sesión de servidor ni se exponen movimientos en HTML de servidor. Toda operación SDK deriva el UID de `auth.currentUser`; las reglas comparan ese UID con `request.auth.uid`. Accesos a otros usuarios y rutas desconocidas se deniegan. No se almacenan contraseñas ni tokens manualmente; Firebase SDK gestiona la sesión. No hay Firebase Admin ni llamadas al backend Java.
+AuthContext protege la interfaz y redirige visitantes; **las reglas protegen los datos**. No hay una cookie de sesión propia ni se exponen movimientos en HTML de servidor. Toda operación SDK deriva el UID de `auth.currentUser`; las reglas comparan ese UID con `request.auth.uid`. El Route Handler del asistente vuelve a verificar el ID token en Firebase y deriva allí el UID, sin aceptar uno enviado por el cliente. Accesos a otros usuarios y rutas desconocidas se deniegan. No se almacenan contraseñas ni tokens manualmente; Firebase SDK gestiona la sesión. No hay Firebase Admin ni llamadas al backend Java.
 
 ## Cómo probar el flujo completo
 
@@ -90,13 +94,13 @@ Referencia: `FabrizioContrerasSarmiento/FinLife`, frontend leído sin modificarl
 - Portada existente conservada, retirando su Header/Footer duplicados y actualizando el estado de fase.
 - Dashboard: adaptación de la cabecera y tarjetas de `BudgetHeader`/`BudgetMetrics` al ABM. No es una copia del presupuesto completo del original.
 - El original consultado no contiene login funcional ni dashboard autenticado: esos formularios son nuevos con su lenguaje visual. Su `/registro` era una página informativa para invitados.
-- Calculadoras migradas en Fase 2: ver `docs/fase-2.md`. TradingView e inversiones se incorporaron en Fase 3; IA, pagos y planificador completo continúan pendientes.
+- Calculadoras migradas en Fase 2: ver `docs/fase-2.md`. TradingView e inversiones se incorporaron en Fase 3; el asistente IA se migró en pre-Fase 5. Pagos continúan fuera del alcance.
 
 Las páginas y metadata permanecen en Server Components; AuthProvider, formularios, navegación interactiva y dashboard usan Client Components por Firebase, suscripciones y eventos. Header/Footer se montan una sola vez en el layout global.
 
 ## Verificación y límites
 
-Se verificaron tipos, ESLint solo en archivos nuevos relevantes, validaciones de entradas/redirecciones y respuestas HTTP de portada, login, registro y dashboard en modo desarrollo. No se ejecutaron build, lint global ni suites completas. La respuesta HTTP del dashboard valida su carga, no un acceso autenticado a datos. Pasaron 19 aserciones puntuales sobre validación de movimientos y destinos de redirección.
+Se verificaron tipos, ESLint solo en archivos nuevos relevantes, validaciones de entradas/redirecciones y respuestas HTTP de portada, login, registro y dashboard en modo desarrollo. No se ejecutaron build, lint global ni suites completas. La respuesta HTTP del dashboard valida su carga, no un acceso autenticado a datos. Pasaron 19 aserciones puntuales sobre validación de movimientos y destinos de redirección. Para el asistente pasaron 43 aserciones sintéticas, el Route Handler devolvió 401 sin sesión en modo desarrollo y una prueba real de OpenRouter sumó dos comprobaciones; el flujo de navegador autenticado queda pendiente. Ver [detalle](docs/asistente-ia.md).
 
 Las pruebas de seguridad en emulador quedaron **sin ejecutar**: la descarga oficial desde `storage.googleapis.com` fue bloqueada por la red del entorno (HTTP 403). Debe permitirse ese dominio en la configuración de red para repetirlas. No se afirma que las reglas hayan sido validadas por el emulador ni desplegadas. Para operar Firebase desde un entorno con red restringida también se necesita acceso a `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, `firestore.googleapis.com`, `financiallife-e5050.firebaseapp.com` y a los destinos del acceso con Google.
 
@@ -104,7 +108,7 @@ El flujo real contra Firebase y el inicio de sesión Google requieren los pasos 
 
 ## Uso de IA
 
-Codex se utilizó para adaptar el diseño de referencia y preparar Auth, ABM, reglas y documentación. La reflexión y validación académica del estudiante quedan pendientes.
+Codex se utilizó para adaptar el diseño de referencia y preparar Auth, ABM, reglas, la migración TypeScript del asistente y documentación. OpenRouter procesa únicamente las consultas que la persona acepta enviar desde `/asistente`; no recibe datos automáticos de Firestore. La reflexión y validación académica del estudiante quedan pendientes.
 
 ---
 

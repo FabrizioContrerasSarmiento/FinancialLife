@@ -9,6 +9,7 @@ import {
 import { CurrencyCode, formatCurrency } from '@/lib/formatting';
 import { calculateTrip } from '@/lib/finance';
 import { Plane, Calendar, ShieldCheck, Wallet, Compass } from 'lucide-react';
+import { UniversalSaveButton } from '@/components/persistence';
 
 export default function ViajePage() {
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
@@ -52,6 +53,7 @@ export default function ViajePage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de viaje"
+      saveAction={<UniversalSaveButton toolId="trip" toolLabel="Planificador de viaje" category="PLANNER" route="/calculadoras/viaje" currency={currency} defaultName={`Viaje a ${destination}`} resultSummary={`Presupuesto: ${formatCurrency(result.estimatedBudget, currency)} · Ahorro mensual: ${formatCurrency(result.requiredMonthlySavings, currency)}`} parameters={{currency,destination,transportCost,lodgingCost,foodAndDailyCost,activitiesCost,contingencyPercent,monthsLeft,savedSoFar}} result={{...result,weeklySavings,dailySavings}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setDestination(String(p.destination));setTransportCost(Number(p.transportCost));setLodgingCost(Number(p.lodgingCost));setFoodAndDailyCost(Number(p.foodAndDailyCost));setActivitiesCost(Number(p.activitiesCost));setContingencyPercent(Number(p.contingencyPercent));setMonthsLeft(Number(p.monthsLeft));setSavedSoFar(Number(p.savedSoFar));}} />}
       inputs={
         <>
           <div className="space-y-1.5">

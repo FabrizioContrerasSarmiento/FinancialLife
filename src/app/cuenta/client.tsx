@@ -186,6 +186,7 @@ export default function MiCuentaPage() {
           >
             ← Volver a Calculadoras
           </Link>
+          <Link href="/mis-guardados" className="text-xs font-mono font-bold text-electric-blue hover:underline">Mis guardados</Link>
           <Button
             type="button"
             variant="ghost"

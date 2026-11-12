@@ -43,9 +43,11 @@ import {
   CartesianGrid,
   Line,
 } from "recharts";
+import { UniversalSaveButton } from "@/components/persistence";
 
 export interface ExploreAssetViewProps {
   currency: CurrencyCode;
+  onCurrencyChange?: (currency: CurrencyCode) => void;
   onNavigateMode?: (mode: ExplorationMode, assetId?: string) => void;
 }
 
@@ -55,7 +57,7 @@ const PERIOD_OPTIONS = [
   { years: 5, label: "5 años" },
 ];
 
-export function ExploreAssetView({ currency, onNavigateMode }: ExploreAssetViewProps) {
+export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }: ExploreAssetViewProps) {
   const isUSD = currency === "USD";
 
   const [selectedAssetId, setSelectedAssetId] = useState<string>("SPY");
@@ -344,6 +346,7 @@ export function ExploreAssetView({ currency, onNavigateMode }: ExploreAssetViewP
         </div>
       ) : simulation ? (
         <div id="simulacion-section" className="space-y-8">
+          <div className="flex justify-end"><UniversalSaveButton toolId="asset-exploration" toolLabel="Simulación de activo" category="INVESTMENT" route="/mercados" currency={currency} defaultName={`Simulación ${selectedAsset.ticker}`} resultSummary={`Valor final: ${formatCurrency(simulation.performance.finalValue,currency,{decimals:0})} · Retorno: ${formatPercent(simulation.performance.cumulativeReturnPercent)}`} parameters={{currency,selectedAssetId,initialCapital,monthlyContribution,periodYears,mode:"EXPLORE_ASSET"}} result={{...simulation}} onRestore={(p)=>{onCurrencyChange?.(p.currency as CurrencyCode);setSelectedAssetId(String(p.selectedAssetId));setInitialCapital(Number(p.initialCapital));setMonthlyContribution(Number(p.monthlyContribution));setPeriodYears(Number(p.periodYears));}} /></div>
           {/* 2. Simulation Parameters */}
           <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-6">
             <div className="flex items-center justify-between border-b border-line-subtle pb-3">

@@ -30,9 +30,11 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
+import { UniversalSaveButton } from "@/components/persistence";
 
 export interface CompareAssetsViewProps {
   currency: CurrencyCode;
+  onCurrencyChange?: (currency: CurrencyCode) => void;
 }
 
 const PERIOD_OPTIONS = [
@@ -41,7 +43,7 @@ const PERIOD_OPTIONS = [
   { years: 5, label: "5 años" },
 ];
 
-export function CompareAssetsView({ currency }: CompareAssetsViewProps) {
+export function CompareAssetsView({ currency, onCurrencyChange }: CompareAssetsViewProps) {
   const isUSD = currency === "USD";
 
   // Default selected assets: SPY, QQQ, AGG, GLD
@@ -238,6 +240,7 @@ export function CompareAssetsView({ currency }: CompareAssetsViewProps) {
       </div>
 
       {comparisonResult.items.length === 0 && <p role="status" className="notice-error">No hay series mensuales completas y coincidentes en la moneda seleccionada. No se sustituyen ni interpolan precios.</p>}
+      {comparisonResult.items.length > 0 && <div className="flex justify-end"><UniversalSaveButton toolId="asset-comparison" toolLabel="Comparación de activos" category="INVESTMENT" route="/mercados" currency={currency} defaultName="Comparación de activos" resultSummary={`${comparisonResult.items.length} activos · ${periodYears} años · Capital ${formatCurrency(initialCapital,currency,{decimals:0})}`} parameters={{currency,selectedIds,initialCapital,periodYears,mode:"COMPARE_ASSETS"}} result={{...comparisonResult}} onRestore={(p)=>{onCurrencyChange?.(p.currency as CurrencyCode);setSelectedIds(p.selectedIds as string[]);setInitialCapital(Number(p.initialCapital));setPeriodYears(Number(p.periodYears));}} /></div>}
       {/* 2. Comparative Normalized Chart */}
       <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line-subtle pb-3">

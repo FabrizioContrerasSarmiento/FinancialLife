@@ -3,7 +3,7 @@
 import React, { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth-compat";
+import { useAuth } from "@/components/auth-context";
 
 interface AssistantResponse {
   answer: string;
@@ -15,8 +15,10 @@ const DEFAULT_DISCLAIMER = "Información educativa; no constituye una recomendac
 
 export default function AsistentePage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { user, loading: isAuthLoading } = useAuth();
+  const isAuthenticated = !!user;
   const [question, setQuestion] = useState("");
+  const [consent, setConsent] = useState(false);
   const [response, setResponse] = useState<AssistantResponse | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,14 +32,44 @@ export default function AsistentePage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedQuestion = question.trim();
-    if (!trimmedQuestion || isSubmitting) return;
+    if (!trimmedQuestion || !consent || !user || isSubmitting) return;
 
     setIsSubmitting(true);
     setError(null);
     setResponse(null);
 
     try {
-      setResponse({answer:"El asistente no está disponible ahora. Podés seguir usando las calculadoras y simulaciones de FinLife.",disclaimer:DEFAULT_DISCLAIMER,available:false});
+      const idToken = await user.getIdToken();
+      const apiResponse = await fetch("/api/asistente", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ question: trimmedQuestion, consent: true }),
+      });
+      const body = (await apiResponse.json().catch(() => ({}))) as Partial<
+        AssistantResponse & { message: string }
+      >;
+
+      if (apiResponse.status === 401 || apiResponse.status === 403) {
+        router.replace("/login?next=/asistente");
+        return;
+      }
+      if (!apiResponse.ok) {
+        throw new Error(
+          body.message || "No pudimos responder tu consulta. Intentá nuevamente.",
+        );
+      }
+      if (
+        typeof body.answer !== "string" ||
+        typeof body.disclaimer !== "string" ||
+        typeof body.available !== "boolean"
+      ) {
+        throw new Error("El asistente devolvió una respuesta inválida.");
+      }
+      setResponse(body as AssistantResponse);
     } catch (requestError: unknown) {
       setError(requestError instanceof Error ? requestError.message : "No pudimos responder tu consulta. Intentá nuevamente.");
     } finally {
@@ -60,7 +92,7 @@ export default function AsistentePage() {
         {isAuthLoading ? (
           <p className="py-12 text-sm text-text-muted">Verificando tu sesión…</p>
         ) : isAuthenticated ? (
-          <div className="py-8 sm:py-10"><p role="status" className="mb-6 text-sm text-text-muted">Proveedor de IA pendiente de configuración. Las consultas no se envían ni se guardan.</p>
+          <div className="py-8 sm:py-10">
             <form onSubmit={handleSubmit} className="space-y-4">
               <label htmlFor="assistant-question" className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-dark">
                 Tu consulta
@@ -75,9 +107,21 @@ export default function AsistentePage() {
                 placeholder="Por ejemplo: ¿Cómo interpreto el resultado de mi proyección?"
                 className="w-full resize-y border-y border-line-strong bg-white px-0 py-4 text-base leading-relaxed text-dark outline-none transition-colors placeholder:text-text-muted focus:border-electric-blue disabled:cursor-not-allowed disabled:opacity-60"
               />
+              <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-text-muted">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(event) => setConsent(event.target.checked)}
+                  disabled={isSubmitting}
+                  className="mt-0.5 size-4 shrink-0 accent-electric-blue"
+                />
+                <span>
+                  Acepto que esta consulta se envíe a OpenRouter para generar la respuesta. No incluyas datos personales, saldos ni información privada; FinLife no envía automáticamente datos de tu cuenta.
+                </span>
+              </label>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs leading-relaxed text-text-muted">{DEFAULT_DISCLAIMER}</p>
-                <Button type="submit" variant="accent" disabled={isSubmitting || !question.trim()} className="shrink-0">
+                <Button type="submit" variant="accent" disabled={isSubmitting || !question.trim() || !consent} className="shrink-0">
                   {isSubmitting ? "Pensando…" : "Consultar"}
                 </Button>
               </div>

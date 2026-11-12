@@ -205,9 +205,9 @@ export default function DashboardPage() {
                   <span>Nuevo objetivo</span>
                 </span>
               </Link>
-              <Link href="/historial">
+              <Link href="/mis-guardados">
                 <span className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold border border-line-strong hover:border-electric-blue text-dark">
-                  <span>Historial completo</span>
+                  <span>Mis guardados</span>
                   <ArrowRight className="w-3 h-3 ml-1" />
                 </span>
               </Link>
@@ -408,6 +408,10 @@ export default function DashboardPage() {
                                 </strong>
                               </span>
                             </div>
+                            {g.tracking && <div className="max-w-xl pt-2">
+                              <div className="flex justify-between gap-3 font-mono text-[10px] text-text-muted"><span>Ahorrado: <strong className="text-dark">{g.currency} {g.tracking.savedAmount.toLocaleString()}</strong></span><span>{g.tracking.progressPercentage.toLocaleString("es-AR",{maximumFractionDigits:1})}% · Restan {g.currency} {g.tracking.remainingAmount.toLocaleString()}</span></div>
+                              <div className="mt-1 h-1.5 overflow-hidden bg-line-subtle" role="progressbar" aria-label={`Progreso de ${g.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={g.tracking.progressPercentage}><div className="h-full bg-electric-blue" style={{width:`${Math.min(100,g.tracking.progressPercentage)}%`}}/></div>
+                            </div>}
                           </div>
 
                           <Link
@@ -675,20 +679,20 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                {/* Historial Card */}
+                {/* Saved items card */}
                 <div className="p-4 border border-line-subtle bg-surface-subtle/50 rounded-xs space-y-2">
                   <span className="font-mono text-[10px] uppercase font-bold text-electric-blue block">
-                    Historial Completo
+                    Mis guardados
                   </span>
                   <p className="text-xs text-text-muted leading-relaxed">
-                    Consultá todos tus planes guardados, archivá metas cumplidas
-                    o eliminá simulaciones anteriores.
+                    Consultá todos tus planes, calculadoras, carteras y simulaciones
+                    guardadas desde un solo lugar.
                   </p>
                   <Link
-                    href="/historial"
+                    href="/mis-guardados"
                     className="inline-flex items-center gap-1 text-xs font-mono font-bold uppercase tracking-wider text-dark hover:text-electric-blue transition-colors pt-1"
                   >
-                    <span>Ver todo el historial</span>
+                    <span>Ver Mis guardados</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>

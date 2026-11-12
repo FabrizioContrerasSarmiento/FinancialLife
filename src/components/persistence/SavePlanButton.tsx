@@ -1,13 +1,14 @@
 "use client";
 
 import { useDialogFocus } from "@/components/use-dialog-focus";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bookmark, CheckCircle2, Loader2, X } from "lucide-react";
 import { useAuth } from "@/components/auth-context";
 import { friendlyError } from "@/lib/errors";
 import { GuestSavePrompt } from "./GuestSavePrompt";
 import { Button } from "@/components/ui/button";
+import { discardPendingSave, storePendingSave, takePendingSave } from "@/lib/persistence/saved-items";
 
 export interface SavePlanButtonProps {
   defaultName: string;
@@ -15,6 +16,10 @@ export interface SavePlanButtonProps {
   onSave: (name: string) => Promise<void>;
   className?: string;
   variant?: "primary" | "secondary" | "outline";
+  draftKey?: string;
+  returnPath?: string;
+  draft?: unknown;
+  onRestoreDraft?: (draft: unknown) => void;
 }
 
 export function SavePlanButton({
@@ -23,6 +28,10 @@ export function SavePlanButton({
   onSave,
   className = "",
   variant = "primary",
+  draftKey,
+  returnPath,
+  draft,
+  onRestoreDraft,
 }: SavePlanButtonProps) {
   const { user, loading } = useAuth();
   const isAuthenticated = !!user;
@@ -36,8 +45,26 @@ export function SavePlanButton({
 
   useDialogFocus(isSaveModalOpen,()=>{if(!isSaving)setIsSaveModalOpen(false);});
 
+  useEffect(() => {
+    if (loading || !user || !draftKey || !returnPath || !onRestoreDraft) return;
+    Promise.resolve().then(() => {
+      const pending = takePendingSave(draftKey, returnPath);
+      if (!pending) return;
+      onRestoreDraft(pending.data);
+      if (pending.intent === "save") {
+        setPlanName(defaultName);
+        setSaveSuccess(false);
+        setSaveError(null);
+        setIsSaveModalOpen(true);
+      }
+    });
+  }, [defaultName, draftKey, loading, onRestoreDraft, returnPath, user]);
+
   const handleButtonClick = () => {
     if (!isAuthenticated) {
+      if (draftKey && returnPath && draft !== undefined) {
+        storePendingSave({ version: 1, key: draftKey, path: returnPath, intent: "save", data: draft });
+      }
       setIsGuestPromptOpen(true);
     } else {
       setPlanName(defaultName);
@@ -45,6 +72,11 @@ export function SavePlanButton({
       setSaveError(null);
       setIsSaveModalOpen(true);
     }
+  };
+
+  const closeGuestPrompt = () => {
+    if (draftKey && returnPath) discardPendingSave(draftKey, returnPath);
+    setIsGuestPromptOpen(false);
   };
 
   const handleConfirmSave = async (e: React.FormEvent) => {
@@ -81,8 +113,9 @@ export function SavePlanButton({
       {/* Guest registration prompt */}
       <GuestSavePrompt
         isOpen={isGuestPromptOpen}
-        onClose={() => setIsGuestPromptOpen(false)}
+        onClose={closeGuestPrompt}
         toolName={itemTypeLabel}
+        returnPath={returnPath}
       />
 
       {/* Authenticated Save Modal */}
@@ -112,16 +145,16 @@ export function SavePlanButton({
               <div className="py-6 flex flex-col items-center justify-center text-center space-y-3">
                 <CheckCircle2 className="w-10 h-10 text-emerald-600 animate-in zoom-in-50" />
                 <h4 className="font-heading text-lg font-bold text-dark">
-                  Plan guardado.
+                  Guardado correctamente.
                 </h4>
                 <p className="text-xs text-text-muted">
-                  Podés acceder a este plan y editarlo desde tu historial.
+                  Podés acceder a este guardado y recuperarlo desde Mis guardados.
                 </p>
                 <Link
-                  href="/historial"
+                  href="/mis-guardados"
                   className="font-mono text-xs text-electric-blue hover:underline font-semibold"
                 >
-                  Ir al historial →
+                  Ir a Mis guardados →
                 </Link>
               </div>
             ) : (

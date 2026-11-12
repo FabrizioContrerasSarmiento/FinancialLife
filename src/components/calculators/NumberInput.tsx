@@ -49,19 +49,19 @@ export function NumberInput({
   };
 
   return (
-    <div className={cn("space-y-1.5", className)}>
-      <div className="flex justify-between items-baseline">
+    <div className={cn("min-w-0 space-y-1.5", className)}>
+      <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <label
           htmlFor={inputId}
-          className="font-mono text-xs font-bold uppercase tracking-wider text-dark"
+          className="min-w-0 break-words font-mono text-xs font-bold uppercase tracking-wider text-dark"
         >
           {label}
         </label>
         {conceptHelp && <ConceptHelp {...conceptHelp} term={conceptHelp.term ?? label} />}
-        {hint && <span className="text-[11px] text-text-muted">{hint}</span>}
+        {hint && <span className="break-words text-[11px] text-text-muted">{hint}</span>}
       </div>
 
-      <div className="relative flex items-center">
+      <div className="relative flex min-w-0 items-center">
         {prefix && (
           <span className="absolute left-3 font-mono text-xs font-semibold text-text-muted select-none pointer-events-none">
             {prefix}
@@ -80,7 +80,7 @@ export function NumberInput({
           placeholder="0"
           onChange={handleChange}
           className={cn(
-            "w-full bg-white text-dark font-mono text-sm px-3.5 py-2 rounded-xs border border-line-subtle transition-colors",
+            "min-w-0 w-full bg-white text-dark font-mono text-sm px-3.5 py-2 rounded-xs border border-line-subtle transition-colors",
             "focus:outline-none focus:border-electric-blue focus:ring-1 focus:ring-electric-blue",
             prefix && "pl-9",
             suffix && "pr-12",

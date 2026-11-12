@@ -6,6 +6,7 @@ import type { GoalRequest, GoalResponse, BudgetRequest, BudgetResponse, Projecti
 import type { Budget } from "@/lib/budget/types";
 import type { BacktestingConfig } from "@/lib/backtesting/types";
 import { deleteBacktest } from "@/lib/backtesting/storage";
+import { calculateGoalTracking } from "@/lib/goals/tracking";
 function own(kind: string, expectedUid?: string) { const {auth,db}=getFirebaseServices(); if (!auth.currentUser || (expectedUid !== undefined && auth.currentUser.uid !== expectedUid)) throw new Error("Iniciá sesión para acceder a tus planes."); return collection(db,"users",auth.currentUser.uid,kind); }
 function iso(v: Timestamp | undefined) { return v?.toDate?.().toISOString() ?? ""; }
 function unpack(id: string, d: DocumentData) { return { ...d,id,createdAt:iso(d.createdAt),updatedAt:iso(d.updatedAt) }; }
@@ -24,27 +25,47 @@ async function clearCollection(ref: CollectionReference) {
 async function remove(kind:string,id:string,child?:string,uid?:string) { const ref=doc(own(kind,uid),safeId(id)); if(child) await clearCollection(collection(ref,child)); await deleteDoc(ref); }
 class PersistenceService {
  constructor(private uid: string) {}
+ async renameHistoryItem(type: "GOAL"|"BUDGET"|"PROJECTION"|"BACKTEST", id: string, name: string) {
+  text(name,100);
+  const kinds={GOAL:"goals",BUDGET:"budgets",PROJECTION:"projections",BACKTEST:"backtests"} as const;
+  await updateDoc(doc(own(kinds[type],this.uid),safeId(id)),{name:name.trim(),updatedAt:serverTimestamp()});
+ }
  getGoals() { return list<GoalResponse>("goals",this.uid); }
  getGoal(id:string) { return get<GoalResponse>("goals",id,this.uid); }
  private saveGoal(v:GoalRequest,id?:string) { validateGoal(v); return save<GoalResponse>("goals",{...v,selectedType:v.selectedType??"GENERAL",currentAmount:v.currentAmount??0,targetMonths:v.targetMonths??Math.round(v.deadlineYears*12),status:v.status??"ACTIVO"},id,this.uid); }
- createGoal(v:GoalRequest) { return this.saveGoal(v); }
- async updateGoal(id:string,v:GoalRequest) { const previous=await this.getGoal(id); if(previous.currency !== v.currency) throw new Error("Para cambiar la moneda, creá un nuevo objetivo. Los aportes conservan su moneda original."); return this.saveGoal({...v,status:v.status??previous.status},id); }
+ async createGoal(v:GoalRequest) { return this.saveGoal({...v,status:(v.currentAmount??0)>=v.targetAmount?"COMPLETADO":(v.status??"ACTIVO")}); }
+ async updateGoal(id:string,v:GoalRequest) { const previous=await this.getGoal(id); if(previous.currency !== v.currency) throw new Error("Para cambiar la moneda, creá un nuevo objetivo. Los aportes conservan su moneda original."); await this.saveGoal({...v,status:v.status??previous.status},id); await this.syncGoalStatus(id); return this.getGoal(id); }
  deleteGoal(id:string) { return remove("goals",id,"contributions",this.uid); }
  async archiveGoal(id:string) { const ref=doc(own("goals",this.uid),safeId(id)); await updateDoc(ref,{status:"ARCHIVADO",updatedAt:serverTimestamp()}); return this.getGoal(id); }
+ async setGoalPaused(id:string,paused:boolean) {
+  const goal=await this.getGoal(id);
+  if(goal.status==="ARCHIVADO") throw new Error("La meta archivada no se puede reactivar.");
+  if(paused) await updateDoc(doc(own("goals",this.uid),safeId(id)),{status:"PAUSADO",updatedAt:serverTimestamp()});
+  else await this.syncGoalStatus(id,true);
+  return this.getGoal(id);
+ }
+ private async syncGoalStatus(id:string,forceReactivate=false) {
+  const goal=await this.getGoal(id);
+  if(goal.status==="ARCHIVADO" || (goal.status==="PAUSADO"&&!forceReactivate)) return goal;
+  const tracking=await this.getGoalTracking(id);
+  const status=tracking.savedAmount>=goal.targetAmount?"COMPLETADO":"ACTIVO";
+  if(status!==goal.status) await updateDoc(doc(own("goals",this.uid),safeId(id)),{status,updatedAt:serverTimestamp()});
+  return this.getGoal(id);
+ }
  async getGoalTracking(id:string):Promise<GoalTrackingResponse> {
   const ref=doc(own("goals",this.uid),safeId(id)); const goal=await this.getGoal(id);
   const docs=await getDocs(collection(ref,"contributions"));
   const contributions=docs.docs.map(d=>({...unpack(d.id,d.data()),goalId:id} as unknown as GoalContributionResponse)).sort((a,b)=>b.contributionDate.localeCompare(a.contributionDate));
-  const registeredAmount=contributions.filter(c=>c.currency===goal.currency).reduce((s,c)=>s+Math.round(c.amount*100),0)/100;
-  return {registeredAmount,progressPercentage:goal.targetAmount>0?registeredAmount/goal.targetAmount*100:0,periodicContribution:goal.periodicContribution,currency:goal.currency,contributions};
+  const summary=calculateGoalTracking(goal.targetAmount,goal.currentAmount??0,contributions.filter(c=>c.currency===goal.currency).map(c=>c.amount),goal.periodicContribution);
+  return {...summary,registeredAmount:summary.savedAmount,periodicContribution:goal.periodicContribution,currency:goal.currency,contributions};
  }
  async addGoalContribution(id:string,v:GoalContributionRequest) {
   bounded(v.amount,0.01); date(v.contributionDate); text(v.note??"",500,0);
   const ref=doc(own("goals",this.uid),safeId(id)); const goal=await this.getGoal(id);
   if(v.currency!==goal.currency) throw new Error("La moneda del aporte debe coincidir con el objetivo.");
-  await addDoc(collection(ref,"contributions"),{...v,note:v.note??"",unit:"major",createdAt:serverTimestamp()}); return this.getGoalTracking(id);
+  await addDoc(collection(ref,"contributions"),{...v,note:v.note??"",unit:"major",createdAt:serverTimestamp()}); await this.syncGoalStatus(id); return this.getGoalTracking(id);
  }
- async deleteGoalContribution(id:string,contributionId:string) { await deleteDoc(doc(own("goals",this.uid),safeId(id),"contributions",safeId(contributionId))); }
+ async deleteGoalContribution(id:string,contributionId:string) { await deleteDoc(doc(own("goals",this.uid),safeId(id),"contributions",safeId(contributionId))); await this.syncGoalStatus(id); }
  getBudgets() { return list<BudgetResponse>("budgets",this.uid); }
  async getBudget(id:string):Promise<BudgetResponse> {
   const ref=doc(own("budgets",this.uid),safeId(id)); const saved=await this.getBudgets().then(rows=>rows.find(b=>b.id===id));
@@ -81,7 +102,7 @@ class PersistenceService {
   return rows.map(r=>({...r,strategy:r.config.strategy,assetsConfig:JSON.stringify(r.config.allocations??[]),initialCapital:r.config.initialCapital,periodicContribution:r.config.periodicContribution,frequency:r.config.frequency,currency:r.config.currency}));
  }
  deleteBacktest=deleteBacktest;
- async getHistory():Promise<HistorySummaryResponse> { const [goals,budgets,projections,backtests]=await Promise.all([this.getGoals(),this.getBudgets(),this.getProjections(),this.getBacktests()]); return {goals,budgets,projections,backtests,totalItems:goals.length+budgets.length+projections.length+backtests.length}; }
+ async getHistory():Promise<HistorySummaryResponse> { const [rawGoals,budgets,projections,backtests]=await Promise.all([this.getGoals(),this.getBudgets(),this.getProjections(),this.getBacktests()]); const goals=await Promise.all(rawGoals.map(async goal=>({...goal,tracking:await this.getGoalTracking(goal.id)}))); return {goals,budgets,projections,backtests,totalItems:goals.length+budgets.length+projections.length+backtests.length}; }
  async getDashboard():Promise<DashboardResponse> {
   const h=await this.getHistory();return {activeGoalsCount:h.goals.filter(g=>g.status==="ACTIVO").length,budgetsCount:h.budgets.length,projectionsCount:h.projections.length,backtestsCount:h.backtests.length,recentGoals:h.goals.slice(0,4),recentBudgets:h.budgets.slice(0,3),recentProjections:h.projections.slice(0,3),recentBacktests:h.backtests.slice(0,4),recentActivity:this.toUnifiedItems(h).slice(0,8).map(i=>({id:i.id,type:i.type,action:i.updatedAt===i.createdAt?"CREATED":"UPDATED",title:i.name,description:i.currency,targetUrl:i.openUrl,timestamp:i.updatedAt}))};
  }
@@ -121,7 +142,7 @@ class PersistenceService {
         type: "GOAL",
         name: g.name,
         currency: g.currency,
-        summary: `Meta: ${g.currency} ${Number(g.targetAmount).toLocaleString()} • Plazo: ${g.deadlineYears} ${g.deadlineYears === 1 ? "año" : "años"} • Aporte: ${g.currency} ${Number(g.periodicContribution).toLocaleString()}/mes`,
+        summary: `Meta: ${g.currency} ${Number(g.targetAmount).toLocaleString()} • Ahorrado: ${g.currency} ${Number(g.tracking?.savedAmount??g.currentAmount??0).toLocaleString()} (${Number(g.tracking?.progressPercentage??0).toLocaleString("es-AR",{maximumFractionDigits:1})}%) • Aporte: ${g.currency} ${Number(g.periodicContribution).toLocaleString()}/mes`,
         updatedAt: g.updatedAt,
         createdAt: g.createdAt,
         status: g.status,
@@ -186,8 +207,8 @@ export const persistenceService = new Proxy({} as PersistenceService, {
 });
 // Explicit account deletion only. Data first; Auth last. Safe to retry after a partial failure.
 export async function eraseAccountData() {
- const collections=Object.fromEntries(["goals","budgets","projections","backtests","transactions","preferences","alerts"].map(name=>[name,own(name)]));
+ const collections=Object.fromEntries(["goals","budgets","projections","backtests","savedItems","transactions","preferences","alerts"].map(name=>[name,own(name)]));
  const goals=await getDocs(collections.goals);for(const d of goals.docs) await clearCollection(collection(d.ref,"contributions"));
  const budgets=await getDocs(collections.budgets);for(const d of budgets.docs) await clearCollection(collection(d.ref,"entries"));
- for(const name of ["goals","budgets","projections","backtests","transactions","preferences","alerts"]) await clearCollection(collections[name]);
+ for(const name of ["goals","budgets","projections","backtests","savedItems","transactions","preferences","alerts"]) await clearCollection(collections[name]);
 }

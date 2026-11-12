@@ -19,6 +19,7 @@ import {
   createEmptyBudget,
 } from "@/lib/budget";
 import { SavePlanButton } from "@/components/persistence";
+import { AIAnalyzeButton } from "@/components/assistant";
 import { persistenceService } from "@/lib/persistence";
 import {
   BudgetHeader,
@@ -262,11 +263,15 @@ export default function PresupuestoPage() {
               </div>
             ) : <div />}
 
-            <SavePlanButton
+            <div className="flex flex-wrap gap-2"><AIAnalyzeButton tool="Presupuesto personal" origin="/presupuesto" parameters={{currency:budget.currency,period:budget.period,incomesCount:budget.incomes.length,expensesCount:budget.expenses.length,savingsCount:budget.savings.length,goalsCount:budget.goals.length}} results={{...result}}/><SavePlanButton
               defaultName={budget.name && budget.name !== "starter-budget" ? budget.name : "Presupuesto Mensual"}
               itemTypeLabel="presupuesto"
               onSave={handleSaveBudget}
-            />
+              draftKey="existing-budget"
+              returnPath="/presupuesto"
+              draft={{budget,month}}
+              onRestoreDraft={(value)=>{const p=value as {budget:Budget;month:string};setBudget(p.budget);setMonth(p.month);}}
+            /></div>
           </div>
 
           {/* Telemetry Metrics */}

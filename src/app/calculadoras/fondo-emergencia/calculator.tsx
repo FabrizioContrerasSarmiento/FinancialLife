@@ -8,6 +8,7 @@ import {
 import { CurrencyCode, formatCurrency } from '@/lib/formatting';
 import { calculateEmergencyFund } from '@/lib/finance';
 import { ShieldAlert, ShieldCheck, HeartPulse, Clock } from 'lucide-react';
+import { UniversalSaveButton } from '@/components/persistence';
 
 export default function FondoEmergenciaPage() {
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
@@ -45,6 +46,7 @@ export default function FondoEmergenciaPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="fondo de emergencia"
+      saveAction={<UniversalSaveButton toolId="emergency-fund" toolLabel="Fondo de emergencia" category="PLANNER" route="/calculadoras/fondo-emergencia" currency={currency} defaultName="Mi fondo de emergencia" resultSummary={`Fondo recomendado: ${formatCurrency(result.recommendedFund, currency)} · Cobertura actual: ${result.currentRunwayMonths.toFixed(1)} meses`} parameters={{currency,housingExpense,foodExpense,utilitiesExpense,healthcareExpense,transportExpense,otherEssentialExpense,currentEmergencySavings,targetMonthsOption,monthlySavingsContribution}} result={{...result}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setHousingExpense(Number(p.housingExpense));setFoodExpense(Number(p.foodExpense));setUtilitiesExpense(Number(p.utilitiesExpense));setHealthcareExpense(Number(p.healthcareExpense));setTransportExpense(Number(p.transportExpense));setOtherEssentialExpense(Number(p.otherEssentialExpense));setCurrentEmergencySavings(Number(p.currentEmergencySavings));setTargetMonthsOption(Number(p.targetMonthsOption) as 3|6|12);setMonthlySavingsContribution(Number(p.monthlySavingsContribution));}} />}
       inputs={
         <>
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-dark block flex items-center gap-1.5">

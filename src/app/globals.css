@@ -5,6 +5,7 @@
   --font-sans: "Manrope", Arial, sans-serif;
   --font-mono: "DM Mono", monospace;
 }
+html, body { max-width: 100%; overflow-x: clip; }
 body { margin: 0; font-family: "Manrope", Arial, sans-serif; }
 ::selection { background: #ffdec8; color: #0d1232; }
 a { text-underline-offset: 5px; }

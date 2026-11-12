@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Flame,
 } from "lucide-react";
+import { UniversalSaveButton } from "@/components/persistence";
 
 export default function ObjetivoPage() {
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
@@ -65,6 +66,7 @@ export default function ObjetivoPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de objetivo financiero"
+      saveAction={<UniversalSaveButton toolId="goal-calculator" toolLabel="Objetivo financiero" category="PLANNER" route="/calculadoras/objetivo" currency={currency} defaultName={goalName || "Objetivo financiero"} resultSummary={`Meta: ${formatCurrency(targetCost, currency)} · Aporte requerido: ${formatCurrency(plan.requiredContribution, currency)}/mes`} parameters={{currency,goalName,targetCost,currentSavings,targetMonths,monthlyContribution,expectedAnnualReturn,annualInflationRate}} result={{...plan}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setGoalName(String(p.goalName));setTargetCost(Number(p.targetCost));setCurrentSavings(Number(p.currentSavings));setTargetMonths(Number(p.targetMonths));setMonthlyContribution(Number(p.monthlyContribution));setExpectedAnnualReturn(Number(p.expectedAnnualReturn));setAnnualInflationRate(Number(p.annualInflationRate));}} />}
       inputs={
         <>
           <div className="space-y-1.5">

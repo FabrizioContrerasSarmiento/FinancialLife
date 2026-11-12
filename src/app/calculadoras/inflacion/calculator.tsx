@@ -19,6 +19,7 @@ import {
   Layers,
   Sliders,
 } from "lucide-react";
+import { UniversalSaveButton } from "@/components/persistence";
 
 export default function InflacionPage() {
   const [currency, setCurrency] = useState<CurrencyCode>("ARS");
@@ -66,6 +67,7 @@ export default function InflacionPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="simulación de inflación"
+      saveAction={<UniversalSaveButton toolId="inflation" toolLabel="Inflación y poder adquisitivo" category="CALCULATOR" route="/calculadoras/inflacion" currency={currency} defaultName="Escenario de inflación" resultSummary={`Valor real futuro: ${formatCurrency(result.futureRealValue, currency)} · Pérdida: ${result.lossPercentage.toFixed(1)}%`} parameters={{currency,initialAmount,annualInflationRate,years,showScenarios,lowRate,baseRate,highRate}} result={{...result,scenarios:scenariosResult}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setInitialAmount(Number(p.initialAmount));setAnnualInflationRate(Number(p.annualInflationRate));setYears(Number(p.years));setShowScenarios(Boolean(p.showScenarios));setLowRate(Number(p.lowRate));setBaseRate(Number(p.baseRate));setHighRate(Number(p.highRate));}} />}
       disclaimer="Los resultados mostrados son estimaciones matemáticas basadas exclusivamente en la tasa ingresada. No constituyen predicción económica ni garantía oficial. FinLife no determina las tasas futuras de inflación."
       inputs={
         <>

@@ -41,9 +41,11 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
+import { UniversalSaveButton } from "@/components/persistence";
 
 export interface PortfolioSimulatorViewProps {
   currency: CurrencyCode;
+  onCurrencyChange?: (currency: CurrencyCode) => void;
 }
 
 interface PortfolioPreset {
@@ -94,7 +96,7 @@ const PRESETS: PortfolioPreset[] = [
   },
 ];
 
-export function PortfolioSimulatorView({ currency }: PortfolioSimulatorViewProps) {
+export function PortfolioSimulatorView({ currency, onCurrencyChange }: PortfolioSimulatorViewProps) {
   const isUSD = currency === "USD";
 
   const [positions, setPositions] = useState<PortfolioPosition[]>([
@@ -442,6 +444,7 @@ export function PortfolioSimulatorView({ currency }: PortfolioSimulatorViewProps
       {/* 3. Portfolio Simulation Results (When valid 100%) */}
       {isExact100 && simulation ? (
         <div className="space-y-6">
+          <div className="flex justify-end"><UniversalSaveButton toolId="portfolio-simulator" toolLabel="Cartera de inversión" category="INVESTMENT" route="/mercados" currency={currency} defaultName="Cartera simulada" resultSummary={`Valor final: ${formatCurrency(simulation.finalValue,currency,{decimals:0})} · Retorno: ${formatPercent(simulation.performance.cumulativeReturnPercent)}`} parameters={{currency,positions,initialCapital,monthlyContribution,mode:"SIMULATE_PORTFOLIO"}} result={{...simulation}} onRestore={(p)=>{onCurrencyChange?.(p.currency as CurrencyCode);setPositions(p.positions as PortfolioPosition[]);setInitialCapital(Number(p.initialCapital));setMonthlyContribution(Number(p.monthlyContribution));}} /></div>
           {/* Telemetry KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
             <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">

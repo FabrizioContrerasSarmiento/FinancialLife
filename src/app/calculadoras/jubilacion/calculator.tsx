@@ -10,6 +10,7 @@ import {
 import { CurrencyCode, formatCurrency } from '@/lib/formatting';
 import { calculateRetirement } from '@/lib/finance';
 import { Clock, TrendingUp, AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { UniversalSaveButton } from '@/components/persistence';
 
 export default function JubilacionPage() {
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
@@ -56,6 +57,7 @@ export default function JubilacionPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de jubilación"
+      saveAction={<UniversalSaveButton toolId="retirement" toolLabel="Jubilación y retiro" category="PLANNER" route="/calculadoras/jubilacion" currency={currency} defaultName="Plan de jubilación" resultSummary={`Capital proyectado: ${formatCurrency(result.finalNominalCapital, currency)} · Ingreso seguro: ${formatCurrency(result.estimatedMonthlySafeIncome, currency)}/mes`} parameters={{currency,currentAge,retirementAge,desiredMonthlyIncome,currentSavings,monthlyContribution,annualReturnRate,safeWithdrawalRate}} result={{...result,targetNestEgg,gap,isOnTrack}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setCurrentAge(Number(p.currentAge));setRetirementAge(Number(p.retirementAge));setDesiredMonthlyIncome(Number(p.desiredMonthlyIncome));setCurrentSavings(Number(p.currentSavings));setMonthlyContribution(Number(p.monthlyContribution));setAnnualReturnRate(Number(p.annualReturnRate));setSafeWithdrawalRate(Number(p.safeWithdrawalRate));}} />}
       disclaimer="La regla del 4% (Trinity Study) es un modelo histórico probabilístico que asume una cartera diversificada indexada. Rendimientos reales pasados no garantizan resultados futuros."
       inputs={
         <>

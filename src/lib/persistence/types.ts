@@ -28,6 +28,7 @@ export interface GoalResponse extends GoalRequest {
   status: GoalStatus;
   createdAt: string;
   updatedAt: string;
+  tracking?: GoalTrackingResponse;
 }
 
 export interface GoalContributionRequest {
@@ -48,9 +49,15 @@ export interface GoalContributionResponse {
 }
 
 export interface GoalTrackingResponse {
+  initialAmount: number;
+  contributionsAmount: number;
+  savedAmount: number;
   registeredAmount: number;
+  remainingAmount: number;
   progressPercentage: number;
   periodicContribution: number;
+  estimatedMonths: number | null;
+  estimatedCompletionDate: string | null;
   currency: string;
   contributions: GoalContributionResponse[];
 }
