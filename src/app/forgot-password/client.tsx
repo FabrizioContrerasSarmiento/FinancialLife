@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, KeyRound, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,9 @@ import { sendPasswordResetEmail } from "firebase/auth";
 import { getFirebaseServices } from "@/lib/firebase";
 import { friendlyError } from "@/lib/errors";
 
+function CurrentYear() {
+  return <>{new Date().getFullYear()}</>;
+}
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -128,7 +131,7 @@ export default function ForgotPasswordPage() {
 
       {/* Footer hint */}
       <div className="max-w-md mx-auto w-full text-center text-[11px] text-text-muted font-mono">
-        FinLife © {new Date().getFullYear()} — Proyecto educativo UMAI.
+        FinLife © <Suspense fallback={null}><CurrentYear /></Suspense> — Proyecto educativo UMAI.
       </div>
     </div>
   );
