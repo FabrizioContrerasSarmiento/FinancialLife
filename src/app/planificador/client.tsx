@@ -4,7 +4,7 @@ import { getFirebaseServices } from "@/lib/firebase";
 import { friendlyError } from "@/lib/errors";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   CalculatorLayout,
   NumberInput,
@@ -21,7 +21,6 @@ import {
   evaluateGoalScenarios,
   GOAL_TEMPLATES,
   GoalType,
-  getGoalTemplate,
 } from "@/lib/goals";
 import { SavePlanButton } from "@/components/persistence";
 import { GoalTracking } from "@/components/goals";
@@ -29,12 +28,6 @@ import { persistenceService, type GoalStatus } from "@/lib/persistence";
 import { AIAnalyzeButton } from "@/components/assistant";
 import {
   Target,
-  Plane,
-  Car,
-  Home,
-  ShieldAlert,
-  GraduationCap,
-  Clock,
   Sliders,
   CheckCircle2,
   AlertCircle,
@@ -43,16 +36,6 @@ import {
   RotateCcw,
   Sparkles,
 } from "lucide-react";
-
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  Plane,
-  Car,
-  Home,
-  ShieldAlert,
-  GraduationCap,
-  Clock,
-  Target,
-};
 
 export default function PlanificadorPage() {
   const [selectedType, setSelectedType] = useState<GoalType>("TRAVEL");
@@ -169,15 +152,6 @@ export default function PlanificadorPage() {
     annualInflationRate,
   });
 
-  const handleSelectTemplate = (type: GoalType) => {
-    const tmpl = getGoalTemplate(type);
-    setSelectedType(type);
-    setGoalName(tmpl.defaultName);
-    setTargetMonths(tmpl.defaultMonths);
-    setAnnualInflationRate(tmpl.defaultInflationRate);
-    setExpectedAnnualRate(tmpl.defaultExpectedRate);
-  };
-
   const chartSeries = [
     {
       dataKey: "balance",
@@ -251,45 +225,11 @@ export default function PlanificadorPage() {
       disclaimer="Este simulador proyecta capital en base a matemática de valor tiempo del dinero. No garantiza rendimientos reales ni constituye asesoramiento de inversión. Las tasas e inflación son supuestos del usuario."
       inputs={
         <div className="space-y-6">
-          {/* Step 1: Goal Templates Selector */}
-          <div className="space-y-2">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-dark block">
-              1. Elegí una Plantilla de Objetivo
-            </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {GOAL_TEMPLATES.map((tmpl) => {
-                const IconComponent = ICON_MAP[tmpl.iconName] || Target;
-                const isSelected = selectedType === tmpl.type;
-                return (
-                  <button
-                    key={tmpl.type}
-                    type="button"
-                    onClick={() => handleSelectTemplate(tmpl.type)}
-                    className={`p-2.5 rounded-xs border text-left flex flex-col justify-between transition-all ${
-                      isSelected
-                        ? "border-electric-blue bg-electric-blue/5 text-dark font-bold"
-                        : "border-line-subtle bg-white text-text-muted hover:border-line-strong"
-                    }`}
-                  >
-                    <IconComponent
-                      className={`w-4 h-4 mb-2 ${
-                        isSelected ? "text-electric-blue" : "text-text-muted"
-                      }`}
-                    />
-                    <span className="font-mono text-[11px] leading-tight block">
-                      {tmpl.title}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Step 2: Goal Details Form */}
-          <div className="space-y-4 pt-2 border-t border-line-subtle">
+          {/* Goal Details Form */}
+          <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-dark block">
-                2. Parámetros del Objetivo
+                Parámetros del Objetivo
               </span>
               <SavePlanButton
                 defaultName={goalName}
