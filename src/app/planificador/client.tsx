@@ -344,7 +344,8 @@ export default function PlanificadorPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <PercentageInput
-                label="Inflación Estimada"
+                economicCurrency={currency}
+            label="Inflación Estimada"
                 hint="Anual constante"
                 value={annualInflationRate}
                 onChange={setAnnualInflationRate}

@@ -159,6 +159,7 @@ export function ProjectionInputsPanel({
         {/* 6. Inflación Anual Asumida (Slider + Input numérico editable + Referencia) */}
         <div className="space-y-1.5">
           <PercentageInput
+            economicCurrency={input.currency}
             label="Inflación Anual Asumida"
             value={input.annualInflationRate}
             onChange={(val) => onChange({ annualInflationRate: val })}

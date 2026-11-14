@@ -82,6 +82,7 @@ export default function InflacionPage() {
           />
 
           <PercentageInput
+            economicCurrency={currency}
             label="Inflación Anual Estimada"
             hint="Tasa de inflación anual proyectada"
             value={annualInflationRate}
