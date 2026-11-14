@@ -157,7 +157,8 @@ export default function ObjetivoPage() {
               step={0.5}
             />
             <PercentageInput
-              label="Inflación Estimada"
+              economicCurrency={currency}
+            label="Inflación Estimada"
               hint="Ajuste anual del costo"
               value={annualInflationRate}
               onChange={setAnnualInflationRate}

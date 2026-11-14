@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const ts = require('typescript');
+const assert = require('node:assert/strict');
+require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, filename);
+const {parseAnnualInflation} = require('../src/lib/economic/indicators');
+const now = Date.parse('2026-11-14');
+const valid = {results:[{descripcion:'Inflación interanual',valor:25,fecha:'2026-10-01'}]};
+assert.equal(parseAnnualInflation(valid,now).value,25);
+for (const payload of [null,{}, {results:[]}, {results:[{descripcion:'Inflación mensual',valor:2,fecha:'2026-10-01'}]}, {results:[{descripcion:'Inflación interanual esperada REM',valor:25,fecha:'2026-10-01'}]}]) assert.throws(()=>parseAnnualInflation(payload,now));
+for(const valor of [NaN,Infinity,'25',null,-100]) assert.throws(()=>parseAnnualInflation({results:[{...valid.results[0],valor}]},now));
+for(const fecha of ['2020-01-01','2027-01-01','invalid']) assert.throws(()=>parseAnnualInflation({results:[{...valid.results[0],fecha}]},now));
+const {calculateRealValue} = require('../src/lib/inflation/calculations');
+assert.ok(calculateRealValue(1000,parseAnnualInflation(valid,now).value,1)<calculateRealValue(1000,5,1));
+console.log('15 economic checks passed: source selection, missing data, invalid values, freshness and inflation recalculation.');
