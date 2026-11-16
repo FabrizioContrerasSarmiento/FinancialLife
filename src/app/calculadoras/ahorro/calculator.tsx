@@ -6,11 +6,13 @@ import {
   NumberInput,
   PercentageInput,
   CalculatorChart,
+  SavingsInvestmentChoice,
 } from '@/components/calculators';
 import { CurrencyCode, formatCurrency } from '@/lib/formatting';
 import { calculateSavings, SavingsInput } from '@/lib/finance';
 import { PiggyBank, Target, Calendar, CheckCircle } from 'lucide-react';
 import { UniversalSaveButton } from '@/components/persistence';
+import { annualRateForSavings, resolveInvestmentChoice } from '@/lib/finance/savings/investment-choice';
 
 export default function AhorroPage() {
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
@@ -19,7 +21,9 @@ export default function AhorroPage() {
   const [currentSavings, setCurrentSavings] = useState<number>(1500);
   const [targetMonths, setTargetMonths] = useState<number>(24);
   const [monthlyContribution, setMonthlyContribution] = useState<number>(350);
-  const [annualRate, setAnnualRate] = useState<number>(4);
+  const [isInvesting, setIsInvesting] = useState(false);
+  const [annualRate, setAnnualRate] = useState<number>(0);
+  const appliedAnnualRate = annualRateForSavings(isInvesting, annualRate);
 
   const inputConfig: SavingsInput =
     calculationMode === 'by_target'
@@ -28,14 +32,14 @@ export default function AhorroPage() {
           targetAmount,
           currentSavings,
           months: targetMonths,
-          annualRate,
+          annualRate: appliedAnnualRate,
         }
       : {
           mode: 'by_contribution',
           currentSavings,
           monthlyContribution,
           months: targetMonths,
-          annualRate,
+          annualRate: appliedAnnualRate,
         };
 
   const result = calculateSavings(inputConfig);
@@ -69,7 +73,8 @@ export default function AhorroPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de ahorro"
-      saveAction={<UniversalSaveButton toolId="savings" toolLabel="Ahorro mensual" category="CALCULATOR" route="/calculadoras/ahorro" currency={currency} defaultName="Plan de ahorro" resultSummary={calculationMode === 'by_target' ? `Aporte requerido: ${formatCurrency(result.monthlySavings, currency)} por mes` : `Total proyectado: ${formatCurrency(result.futureTotal, currency)}`} parameters={{currency,calculationMode,targetAmount,currentSavings,targetMonths,monthlyContribution,annualRate}} result={{...result}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setCalculationMode(p.calculationMode as 'by_target'|'by_contribution');setTargetAmount(Number(p.targetAmount));setCurrentSavings(Number(p.currentSavings));setTargetMonths(Number(p.targetMonths));setMonthlyContribution(Number(p.monthlyContribution));setAnnualRate(Number(p.annualRate));}} />}
+      saveAction={<UniversalSaveButton toolId="savings" toolLabel="Ahorro mensual" category="CALCULATOR" route="/calculadoras/ahorro" currency={currency} defaultName="Plan de ahorro" resultSummary={calculationMode === 'by_target' ? `Aporte requerido: ${formatCurrency(result.monthlySavings, currency)} por mes` : `Total proyectado: ${formatCurrency(result.futureTotal, currency)}`} parameters={{currency,calculationMode,targetAmount,currentSavings,targetMonths,monthlyContribution,isInvesting,annualRate:appliedAnnualRate}} result={{...result}} onRestore={(p)=>{const restoredRate=Number(p.annualRate);setCurrency(p.currency as CurrencyCode);setCalculationMode(p.calculationMode as 'by_target'|'by_contribution');setTargetAmount(Number(p.targetAmount));setCurrentSavings(Number(p.currentSavings));setTargetMonths(Number(p.targetMonths));setMonthlyContribution(Number(p.monthlyContribution));setIsInvesting(resolveInvestmentChoice(p.isInvesting,restoredRate));setAnnualRate(Number.isFinite(restoredRate)?restoredRate:0);}} />}
+      disclaimer={isInvesting ? "El rendimiento es un supuesto editable y no está garantizado. Las referencias disponibles son optativas y pueden cambiar." : "La proyección considera solo el capital inicial y tus aportes, sin rendimiento."}
       inputs={
         <>
           {/* Mode Selector */}
@@ -162,15 +167,26 @@ export default function AhorroPage() {
             />
           )}
 
-          <PercentageInput
-            label="Rendimiento Anual Opcional"
-            hint="0% para caja de ahorro tradicional"
-            value={annualRate}
-            onChange={setAnnualRate}
-            min={0}
-            max={50}
-            step={0.5}
-          />
+          <SavingsInvestmentChoice
+            isInvesting={isInvesting}
+            onChange={(value) => {
+              setIsInvesting(value);
+              if (!value) setAnnualRate(0);
+            }}
+          >
+            <PercentageInput
+              economicCurrency={currency}
+              economicIndicator="savings-rate"
+              rateBasis="nominal"
+              label="Rendimiento Anual Esperado"
+              hint="TNA con capitalización mensual"
+              value={annualRate}
+              onChange={setAnnualRate}
+              min={0}
+              max={100}
+              step={0.5}
+            />
+          </SavingsInvestmentChoice>
         </>
       }
       results={
@@ -214,8 +230,8 @@ export default function AhorroPage() {
           </div>
 
           {/* Breakdown cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="border border-line-subtle p-4 rounded-xs bg-white">
+          <div className={`grid grid-cols-1 gap-4 ${isInvesting ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+            {isInvesting && <div className="border border-line-subtle p-4 rounded-xs bg-white">
               <span className="font-mono text-[11px] font-semibold text-text-muted uppercase flex items-center gap-1">
                 <PiggyBank className="w-3 h-3 text-text-muted" />
                 Capital Faltante
@@ -226,7 +242,7 @@ export default function AhorroPage() {
               <span className="text-[11px] text-text-muted mt-1 block">
                 Por cubrir
               </span>
-            </div>
+            </div>}
 
             <div className="border border-line-subtle p-4 rounded-xs bg-white">
               <span className="font-mono text-[11px] font-semibold text-text-muted uppercase flex items-center gap-1">

@@ -20,6 +20,7 @@ export default function JubilacionPage() {
   const [currentSavings, setCurrentSavings] = useState<number>(10000);
   const [monthlyContribution, setMonthlyContribution] = useState<number>(400);
   const [annualReturnRate, setAnnualReturnRate] = useState<number>(6.0);
+  const [annualInflationRate, setAnnualInflationRate] = useState<number>(3.0);
   const [safeWithdrawalRate, setSafeWithdrawalRate] = useState<number>(4.0);
 
   const result = calculateRetirement({
@@ -28,11 +29,14 @@ export default function JubilacionPage() {
     currentCapital: currentSavings,
     monthlyContribution,
     expectedAnnualReturn: annualReturnRate,
+    annualInflationRate,
+    safeWithdrawalRate,
   });
 
   const targetNestEgg = (desiredMonthlyIncome * 12) / ((safeWithdrawalRate || 4) / 100);
-  const gap = result.finalNominalCapital - targetNestEgg;
+  const gap = result.finalRealCapital - targetNestEgg;
   const isOnTrack = gap >= 0;
+  const estimatedMonthlySafeIncomeReal = (result.finalRealCapital * safeWithdrawalRate / 100) / 12;
 
   const chartSeries = [
     {
@@ -53,11 +57,11 @@ export default function JubilacionPage() {
     <CalculatorLayout
       category="FUTURO // LIBERTAD FINANCIERA"
       title="Calculadora de Jubilación y Retiro"
-      description="Planificá tu independencia financiera a largo plazo. Basada en la ampliamente probada regla del 4% de retiro seguro, calculá qué patrimonio necesitás reunir para vivir de tus rentas y si tu ritmo de ahorro actual es suficiente."
+      description="Planificá tu independencia financiera a largo plazo. Configurá rendimiento, inflación y tasa de retiro para estimar qué patrimonio necesitás reunir y si tu ritmo de ahorro actual es suficiente."
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de jubilación"
-      saveAction={<UniversalSaveButton toolId="retirement" toolLabel="Jubilación y retiro" category="PLANNER" route="/calculadoras/jubilacion" currency={currency} defaultName="Plan de jubilación" resultSummary={`Capital proyectado: ${formatCurrency(result.finalNominalCapital, currency)} · Ingreso seguro: ${formatCurrency(result.estimatedMonthlySafeIncome, currency)}/mes`} parameters={{currency,currentAge,retirementAge,desiredMonthlyIncome,currentSavings,monthlyContribution,annualReturnRate,safeWithdrawalRate}} result={{...result,targetNestEgg,gap,isOnTrack}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setCurrentAge(Number(p.currentAge));setRetirementAge(Number(p.retirementAge));setDesiredMonthlyIncome(Number(p.desiredMonthlyIncome));setCurrentSavings(Number(p.currentSavings));setMonthlyContribution(Number(p.monthlyContribution));setAnnualReturnRate(Number(p.annualReturnRate));setSafeWithdrawalRate(Number(p.safeWithdrawalRate));}} />}
+      saveAction={<UniversalSaveButton toolId="retirement" toolLabel="Jubilación y retiro" category="PLANNER" route="/calculadoras/jubilacion" currency={currency} defaultName="Plan de jubilación" resultSummary={`Capital real proyectado: ${formatCurrency(result.finalRealCapital, currency)} · Ingreso real estimado: ${formatCurrency(estimatedMonthlySafeIncomeReal, currency)}/mes`} parameters={{currency,currentAge,retirementAge,desiredMonthlyIncome,currentSavings,monthlyContribution,annualReturnRate,annualInflationRate,safeWithdrawalRate}} result={{...result,targetNestEgg,gap,isOnTrack,estimatedMonthlySafeIncomeReal}} onRestore={(p)=>{const restoredInflation=Number(p.annualInflationRate);setCurrency(p.currency as CurrencyCode);setCurrentAge(Number(p.currentAge));setRetirementAge(Number(p.retirementAge));setDesiredMonthlyIncome(Number(p.desiredMonthlyIncome));setCurrentSavings(Number(p.currentSavings));setMonthlyContribution(Number(p.monthlyContribution));setAnnualReturnRate(Number(p.annualReturnRate));setAnnualInflationRate(Number.isFinite(restoredInflation)?restoredInflation:0);setSafeWithdrawalRate(Number(p.safeWithdrawalRate));}} />}
       disclaimer="La regla del 4% (Trinity Study) es un modelo histórico probabilístico que asume una cartera diversificada indexada. Rendimientos reales pasados no garantizan resultados futuros."
       inputs={
         <>
@@ -111,12 +115,23 @@ export default function JubilacionPage() {
           />
 
           <PercentageInput
-            label="Rendimiento Anual Real Esperado"
-            hint="Rendimiento neto descontada la inflación (típico: 5% a 7%)"
+            label="Rendimiento Anual Efectivo Esperado"
+            hint="Supuesto nominal de la inversión"
             value={annualReturnRate}
             onChange={setAnnualReturnRate}
             min={0}
             max={20}
+            step={0.5}
+          />
+
+          <PercentageInput
+            economicCurrency={currency}
+            label="Inflación Anual Estimada"
+            hint="Factor separado del rendimiento"
+            value={annualInflationRate}
+            onChange={setAnnualInflationRate}
+            min={0}
+            max={100}
             step={0.5}
           />
 
@@ -178,10 +193,10 @@ export default function JubilacionPage() {
                 Patrimonio Proyectado
               </span>
               <p className="font-mono text-xl sm:text-2xl font-bold text-dark mt-1">
-                {formatCurrency(result.finalNominalCapital, currency)}
+                {formatCurrency(result.finalRealCapital, currency)}
               </p>
               <span className="text-[11px] text-text-muted mt-1 block">
-                Al ritmo actual ({result.yearsRemaining} años)
+                Poder de compra de hoy ({result.yearsRemaining} años)
               </span>
             </div>
 
@@ -208,10 +223,10 @@ export default function JubilacionPage() {
                 Renta Segura Estimada
               </span>
               <p className="font-mono text-xl sm:text-2xl font-bold text-dark mt-1">
-                {formatCurrency(result.estimatedMonthlySafeIncome, currency)}
+                {formatCurrency(estimatedMonthlySafeIncomeReal, currency)}
               </p>
               <span className="text-[11px] text-text-muted mt-1 block">
-                Ingreso mensual del 4%
+                Ingreso mensual real al {safeWithdrawalRate}%
               </span>
             </div>
           </div>

@@ -76,10 +76,11 @@ service cloud.firestore {
     function common(d) { return name(d.name) && currency(d.currency) && d.unit == 'major' && d.createdAt is timestamp && d.updatedAt == request.time; }
     function goal(d) {
       return d.keys().hasAll(['name','currency','unit','createdAt','updatedAt','targetAmount','periodicContribution','deadlineYears','targetMonths','currentAmount','selectedType','status','assumedInflation','assumedReturnRate'])
-        && d.keys().hasOnly(['name','currency','unit','createdAt','updatedAt','targetAmount','periodicContribution','deadlineYears','targetMonths','currentAmount','selectedType','status','assumedInflation','assumedReturnRate'])
+        && d.keys().hasOnly(['name','currency','unit','createdAt','updatedAt','targetAmount','periodicContribution','deadlineYears','targetMonths','currentAmount','selectedType','status','assumedInflation','assumedReturnRate','isInvesting'])
         && common(d) && amount(d.targetAmount) && d.targetAmount > 0 && amount(d.periodicContribution) && amount(d.currentAmount)
         && num(d.deadlineYears,0.083333333333,100) && d.targetMonths is int && num(d.targetMonths,1,1200)
         && num(d.assumedInflation,0,1000) && num(d.assumedReturnRate,0,100)
+        && (!('isInvesting' in d) || (d.isInvesting is bool && (d.isInvesting || d.assumedReturnRate == 0)))
         && d.status in ['ACTIVO','COMPLETADO','PAUSADO','ARCHIVADO']
         && d.selectedType in ['TRAVEL','CAR','HOME','EMERGENCY_FUND','RETIREMENT','EDUCATION','GENERAL','BUSINESS','WEDDING','TECHNOLOGY','DEBT_PAYOFF','OTHER'];
     }
@@ -157,9 +158,10 @@ service cloud.firestore {
     function retirement(r) { return r is map && r.keys().hasAll(['currentAge','targetAge','safeWithdrawalRate']) && r.keys().hasOnly(['currentAge','targetAge','safeWithdrawalRate']) && num(r.currentAge,18,95) && num(r.targetAge,r.currentAge+1,100) && num(r.safeWithdrawalRate,0.1,20); }
     function projectionInput(i) {
       return i is map && i.keys().hasAll(['initialCapital','periodicContribution','contributionFrequency','durationYears','expectedAnnualRate','annualInflationRate','currency'])
-        && i.keys().hasOnly(['initialCapital','periodicContribution','contributionFrequency','durationYears','expectedAnnualRate','annualInflationRate','currency','contributionGrowthStrategy','annualContributionGrowthRate','compoundingFrequency','pauses','withdrawals','targetGoalAmount','retirement'])
+        && i.keys().hasOnly(['initialCapital','periodicContribution','contributionFrequency','durationYears','expectedAnnualRate','annualInflationRate','currency','isInvesting','contributionGrowthStrategy','annualContributionGrowthRate','compoundingFrequency','pauses','withdrawals','targetGoalAmount','retirement'])
         && amount(i.initialCapital) && amount(i.periodicContribution) && frequency(i.contributionFrequency) && currency(i.currency)
         && num(i.durationYears,1,100) && num(i.expectedAnnualRate,-99,100) && num(i.annualInflationRate,0,1000)
+        && (!('isInvesting' in i) || (i.isInvesting is bool && (i.isInvesting || i.expectedAnnualRate == 0)))
         && (!('contributionGrowthStrategy' in i) || i.contributionGrowthStrategy in ['CONSTANT','GROWING'])
         && (!('annualContributionGrowthRate' in i) || num(i.annualContributionGrowthRate,0,100))
         && (!('compoundingFrequency' in i) || frequency(i.compoundingFrequency))

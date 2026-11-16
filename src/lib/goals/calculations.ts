@@ -58,7 +58,7 @@ export function evaluateGoalStatus(
       status: "ON_TRACK",
       label: "En Trayectoria",
       description:
-        "Al ritmo actual y bajo la tasa esperada, el objetivo se alcanzará dentro del plazo previsto.",
+        "Al ritmo de aportes y bajo los supuestos configurados, el objetivo se alcanzará dentro del plazo previsto.",
     };
   }
 
@@ -313,9 +313,12 @@ export function calculateGoalPlan(rawGoal: Partial<Goal>): GoalResult {
   if (statusInfo.status === "ACHIEVED") {
     feasibilitySummary = `Objetivo cubierto: tu capital actual de ${goal.currency} ${goal.currentAmount.toLocaleString()} ya alcanza la meta.`;
   } else if (statusInfo.status === "ON_TRACK") {
-    feasibilitySummary = `Bajo un aporte periódico de ${goal.currency} ${goal.periodicContribution.toLocaleString()} y una tasa anual estimada del ${goal.expectedAnnualRate}%, la proyección alcanza ${goal.currency} ${projectedNominalFinal.toLocaleString()} en ${goal.targetMonths} meses, cubriendo el objetivo estimado.`;
+    feasibilitySummary = goal.expectedAnnualRate === 0
+      ? `Con un aporte periódico de ${goal.currency} ${goal.periodicContribution.toLocaleString()} y sin rendimiento, la proyección alcanza ${goal.currency} ${projectedNominalFinal.toLocaleString()} en ${goal.targetMonths} meses, cubriendo el objetivo estimado.`
+      : `Bajo un aporte periódico de ${goal.currency} ${goal.periodicContribution.toLocaleString()} y una tasa anual estimada del ${goal.expectedAnnualRate}%, la proyección alcanza ${goal.currency} ${projectedNominalFinal.toLocaleString()} en ${goal.targetMonths} meses, cubriendo el objetivo estimado.`;
   } else {
-    feasibilitySummary = `Bajo los supuestos ingresados (aporte ${goal.currency} ${goal.periodicContribution.toLocaleString()}/mes, tasa ${goal.expectedAnnualRate}%), la proyección alcanza ${goal.currency} ${projectedNominalFinal.toLocaleString()} en ${goal.targetMonths} meses, dejando un déficit de ${goal.currency} ${gap.toLocaleString()}. Para llegar en fecha se requeriría un aporte mensual de aproximadamente ${goal.currency} ${requiredContribution.toLocaleString()}.`;
+    const returnLabel = goal.expectedAnnualRate === 0 ? "sin rendimiento" : `tasa ${goal.expectedAnnualRate}%`;
+    feasibilitySummary = `Bajo los supuestos ingresados (aporte ${goal.currency} ${goal.periodicContribution.toLocaleString()}/mes, ${returnLabel}), la proyección alcanza ${goal.currency} ${projectedNominalFinal.toLocaleString()} en ${goal.targetMonths} meses, dejando un déficit de ${goal.currency} ${gap.toLocaleString()}. Para llegar en fecha se requeriría un aporte mensual de aproximadamente ${goal.currency} ${requiredContribution.toLocaleString()}.`;
   }
 
   return {

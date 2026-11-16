@@ -3,7 +3,7 @@
 import React from "react";
 import { LongTermProjectionInput } from "@/lib/projections/types";
 import { Frequency } from "@/lib/finance/types";
-import { NumberInput, PercentageInput } from "@/components/calculators";
+import { NumberInput, PercentageInput, SavingsInvestmentChoice } from "@/components/calculators";
 import { FREQUENCY_LABELS } from "@/lib/budget/normalization";
 import { ConceptHelp, SliderWithInput } from "@/components/ui";
 import { getInflationReference, getRateReference } from "@/lib/inflation/references";
@@ -128,33 +128,56 @@ export function ProjectionInputsPanel({
           />
         </div>
 
-        {/* 5. Tasa Anual Asumida (Slider + Input numérico editable + Referencia) */}
-        <div className="space-y-1.5">
-          <PercentageInput
-            label="Tasa Anual Asumida"
-            value={input.expectedAnnualRate}
-            onChange={(val) => onChange({ expectedAnnualRate: val })}
-            min={0}
-            max={30}
-            step={0.5}
-            hint="Crecimiento anual"
-            conceptHelp={{
-              description: "El crecimiento anual que suponemos para esta simulación.",
-              reference: getRateReference(input.currency),
-            }}
-          />
-          <input
-            type="range"
-            min="0"
-            max="30"
-            step="0.5"
-            value={input.expectedAnnualRate}
-            onChange={(e) =>
-              onChange({ expectedAnnualRate: Number(e.target.value) })
-            }
-            className="w-full accent-electric-blue cursor-pointer"
-          />
-        </div>
+        {/* 5. Inversión y tasa anual */}
+        <SavingsInvestmentChoice
+          isInvesting={input.isInvesting ?? input.expectedAnnualRate !== 0}
+          onChange={(isInvesting) =>
+            onChange({
+              isInvesting,
+              expectedAnnualRate: isInvesting ? input.expectedAnnualRate : 0,
+            })
+          }
+        >
+          <div className="space-y-3">
+            <PercentageInput
+              economicCurrency={input.currency}
+              economicIndicator="savings-rate"
+              rateBasis="effective"
+              label="Rendimiento Anual Esperado"
+              value={input.expectedAnnualRate}
+              onChange={(val) => onChange({ expectedAnnualRate: val })}
+              min={0}
+              max={100}
+              step={0.5}
+              hint="Tasa efectiva anual"
+              conceptHelp={{
+                description: "El crecimiento anual que suponemos para esta simulación.",
+                reference: getRateReference(input.currency),
+              }}
+            />
+            <div className="space-y-1.5">
+              <label className="font-mono text-xs font-bold uppercase tracking-wider text-dark">
+                Frecuencia de capitalización
+              </label>
+              <select
+                value={input.compoundingFrequency ?? input.contributionFrequency}
+                onChange={(event) =>
+                  onChange({ compoundingFrequency: event.target.value as Frequency })
+                }
+                className="w-full cursor-pointer rounded-xs border border-line-subtle bg-white px-3.5 py-2 text-sm text-dark focus:border-electric-blue focus:outline-none"
+              >
+                {(["MONTHLY", "QUARTERLY", "YEARLY"] as Frequency[]).map((frequency) => (
+                  <option key={frequency} value={frequency}>
+                    {FREQUENCY_LABELS[frequency]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="text-[11px] text-text-muted">
+              El rendimiento es un supuesto y no está garantizado.
+            </p>
+          </div>
+        </SavingsInvestmentChoice>
 
         {/* 6. Inflación Anual Asumida (Slider + Input numérico editable + Referencia) */}
         <div className="space-y-1.5">

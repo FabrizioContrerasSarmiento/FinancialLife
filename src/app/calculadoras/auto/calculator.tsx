@@ -48,6 +48,7 @@ export default function AutoPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de compra de auto"
+      inputNotice="Ingresá valores manuales respaldados por una cotización propia. FinLife no aplica precios de vehículos ni gastos externos automáticamente; los valores iniciales son ejemplos hipotéticos."
       saveAction={<UniversalSaveButton toolId="car" toolLabel="Compra de auto" category="PLANNER" route="/calculadoras/auto" currency={currency} defaultName="Plan para comprar un auto" resultSummary={`Costo de adquisición: ${formatCurrency(result.totalAcquisitionCost, currency)} · Ahorro mensual: ${formatCurrency(result.requiredMonthlySavings, currency)}`} parameters={{currency,vehiclePrice,transferExpenses,currentSavings,targetMonths,monthlyInsurance,monthlyFuel,monthlyTaxes,monthlyMaintenanceAndGarage}} result={{...result,totalMonthlyPostPurchaseCost,annualMaintenanceCost}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setVehiclePrice(Number(p.vehiclePrice));setTransferExpenses(Number(p.transferExpenses));setCurrentSavings(Number(p.currentSavings));setTargetMonths(Number(p.targetMonths));setMonthlyInsurance(Number(p.monthlyInsurance));setMonthlyFuel(Number(p.monthlyFuel));setMonthlyTaxes(Number(p.monthlyTaxes));setMonthlyMaintenanceAndGarage(Number(p.monthlyMaintenanceAndGarage));}} />}
       inputs={
         <>

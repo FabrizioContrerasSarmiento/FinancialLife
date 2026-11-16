@@ -97,7 +97,18 @@ export default function MisGuardadosPage() {
 
   function open(row:Row) {
     if(row.saved){
-      storePendingSave({version:1,key:row.saved.toolId,path:row.saved.route,intent:"restore",data:{parameters:row.saved.parameters,result:row.saved.result}});
+      storePendingSave({
+        version:1,
+        key:row.saved.toolId,
+        path:row.saved.route,
+        intent:"restore",
+        data:{
+          parameters:row.saved.parameters,
+          result:row.saved.result,
+          resultSummary:row.saved.resultSummary,
+          currency:row.saved.currency,
+        },
+      });
       router.push(row.saved.route);
     } else if(row.existing) router.push(row.existing.openUrl);
   }

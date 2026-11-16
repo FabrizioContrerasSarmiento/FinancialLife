@@ -1,5 +1,6 @@
 import type { GoalRequest } from "@/lib/persistence/types";
 import type { SavedToolId } from "@/lib/persistence/saved-items";
+import { resolveInvestmentChoice } from "@/lib/finance/savings/investment-choice";
 
 function number(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
@@ -25,6 +26,7 @@ export function goalFromPlanner(input: {
   let periodicContribution = 0;
   let assumedInflation = 0;
   let assumedReturnRate = 0;
+  let isInvesting = false;
 
   if (toolId === "car") {
     selectedType = "CAR";
@@ -50,7 +52,9 @@ export function goalFromPlanner(input: {
     currentAmount = number(p.currentSavings);
     targetMonths = Math.max(1, Math.round((number(p.retirementAge, 65) - number(p.currentAge, 30)) * 12));
     periodicContribution = number(p.monthlyContribution);
+    assumedInflation = number(p.annualInflationRate);
     assumedReturnRate = number(p.annualReturnRate);
+    isInvesting = true;
   } else if (toolId === "goal-calculator") {
     selectedType = "GENERAL";
     targetAmount = number(p.targetCost);
@@ -59,6 +63,7 @@ export function goalFromPlanner(input: {
     periodicContribution = number(p.monthlyContribution);
     assumedInflation = number(p.annualInflationRate);
     assumedReturnRate = number(p.expectedAnnualReturn);
+    isInvesting = resolveInvestmentChoice(p.isInvesting, assumedReturnRate);
   } else {
     return null;
   }
@@ -74,6 +79,7 @@ export function goalFromPlanner(input: {
     periodicContribution: Math.max(0, periodicContribution),
     assumedInflation,
     assumedReturnRate,
+    isInvesting,
     currency: input.currency,
     status: currentAmount >= targetAmount ? "COMPLETADO" : "ACTIVO",
   };

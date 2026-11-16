@@ -15,6 +15,7 @@ import {
 import { SavePlanButton } from "@/components/persistence";
 import { AIAnalyzeButton } from "@/components/assistant";
 import { persistenceService } from "@/lib/persistence";
+import { resolveInvestmentChoice } from "@/lib/finance/savings/investment-choice";
 import {
   ProjectionHeader,
   ProjectionMetrics,
@@ -31,7 +32,8 @@ const DEFAULT_INPUT: LongTermProjectionInput = {
   periodicContribution: 150000,
   contributionFrequency: "MONTHLY",
   durationYears: 15,
-  expectedAnnualRate: 7.0,
+  isInvesting: false,
+  expectedAnnualRate: 0,
   annualInflationRate: 3.5,
   currency: "ARS",
   contributionGrowthStrategy: "CONSTANT",
@@ -54,16 +56,17 @@ export default function ProyeccionesPage() {
     Promise.resolve().then(() => { if (active) setLoadingPlan(true); });
     persistenceService.getProjection(id).then(saved => {
       if (!active) return;
-      setInput(saved.input);
+      setInput({...saved.input,isInvesting:resolveInvestmentChoice(saved.input.isInvesting,saved.input.expectedAnnualRate)});
       setLoadedPlanName(saved.name); setSavedId(saved.id);
     }).catch(error => { if(active) setLoadError(friendlyError(error)); }).finally(() => { if(active) setLoadingPlan(false); });
     return () => { active = false; };
   }, [router]);
 
   const handleSaveProjection = async (name: string) => {
-    const request = { name, initialCapital: input.initialCapital, periodicContribution: input.periodicContribution,
-      frequency: input.contributionFrequency, years: input.durationYears, assumedRate: input.expectedAnnualRate,
-      assumedInflation: input.annualInflationRate, currency: input.currency, input };
+    const normalizedInput = {...input,isInvesting:input.isInvesting ?? resolveInvestmentChoice(undefined,input.expectedAnnualRate),expectedAnnualRate:input.isInvesting === false ? 0 : input.expectedAnnualRate};
+    const request = { name, initialCapital: normalizedInput.initialCapital, periodicContribution: normalizedInput.periodicContribution,
+      frequency: normalizedInput.contributionFrequency, years: normalizedInput.durationYears, assumedRate: normalizedInput.expectedAnnualRate,
+      assumedInflation: normalizedInput.annualInflationRate, currency: normalizedInput.currency, input: normalizedInput };
     const saved = savedId ? await persistenceService.updateProjection(savedId, request) : await persistenceService.createProjection(request);
     setSavedId(saved.id); setLoadedPlanName(saved.name);
   };
@@ -134,7 +137,7 @@ export default function ProyeccionesPage() {
               draftKey="existing-projection"
               returnPath="/proyecciones"
               draft={{input}}
-              onRestoreDraft={(value)=>setInput((value as {input:LongTermProjectionInput}).input)}
+              onRestoreDraft={(value)=>{const restored=(value as {input:LongTermProjectionInput}).input;setInput({...restored,isInvesting:resolveInvestmentChoice(restored.isInvesting,restored.expectedAnnualRate)});}}
             /></div>
           </div>
 

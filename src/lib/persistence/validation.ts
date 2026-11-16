@@ -15,6 +15,8 @@ export function date(value: string) {
 export function validateGoal(v: GoalRequest) {
   text(v.name); currency(v.currency); bounded(v.targetAmount, 0.01); bounded(v.periodicContribution); bounded(v.deadlineYears, 1/12, 100);
   bounded(v.assumedInflation, 0, 1000); bounded(v.assumedReturnRate, 0, 100); bounded(v.currentAmount ?? 0);
+  if (v.isInvesting !== undefined && typeof v.isInvesting !== "boolean") throw new Error("La opción de inversión es inválida.");
+  if (v.isInvesting === false && v.assumedReturnRate !== 0) throw new Error("Un plan sin inversión debe usar rendimiento 0%.");
   bounded(v.targetMonths ?? Math.round(v.deadlineYears*12), 1, 1200);
   if (!Number.isInteger(v.targetMonths ?? Math.round(v.deadlineYears*12))) throw new Error("El plazo debe expresarse en meses enteros.");
   if (!["TRAVEL","CAR","HOME","EMERGENCY_FUND","EDUCATION","RETIREMENT","GENERAL","BUSINESS","WEDDING","TECHNOLOGY","DEBT_PAYOFF","OTHER"].includes(v.selectedType ?? "GENERAL")) throw new Error("Tipo de meta inválido.");
@@ -34,6 +36,8 @@ export function validateProjection(v: ProjectionRequest) {
   text(v.name); currency(v.currency); const i=v.input;
   if (v.currency !== i.currency) throw new Error("Moneda incompatible.");
   bounded(i.initialCapital); bounded(i.periodicContribution); bounded(i.durationYears,1,100); bounded(i.expectedAnnualRate,-99,100); bounded(i.annualInflationRate,0,1000); frequency(i.contributionFrequency);
+  if (i.isInvesting !== undefined && typeof i.isInvesting !== "boolean") throw new Error("La opción de inversión es inválida.");
+  if (i.isInvesting === false && i.expectedAnnualRate !== 0) throw new Error("Una proyección sin inversión debe usar rendimiento 0%.");
   bounded(i.annualContributionGrowthRate ?? 0,0,100); bounded(i.targetGoalAmount ?? 0);
   if (!["CONSTANT","GROWING"].includes(i.contributionGrowthStrategy ?? "CONSTANT")) throw new Error("Estrategia inválida.");
   if ((i.pauses?.length ?? 0)>10 || (i.withdrawals?.length ?? 0)>10) throw new Error("Máximo 10 pausas y 10 retiros.");

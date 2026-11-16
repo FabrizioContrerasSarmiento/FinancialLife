@@ -13,6 +13,7 @@ export interface GoalRequest {
   periodicContribution: number;
   assumedInflation: number;
   assumedReturnRate: number;
+  isInvesting?: boolean;
   status?: GoalStatus;
 }
 

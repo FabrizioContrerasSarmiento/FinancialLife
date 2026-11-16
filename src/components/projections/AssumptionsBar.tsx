@@ -23,6 +23,7 @@ export function AssumptionsBar({ input }: AssumptionsBarProps) {
     contributionGrowthStrategy,
     annualContributionGrowthRate,
   } = input;
+  const isInvesting = input.isInvesting ?? expectedAnnualRate !== 0;
 
   return (
     <div className="space-y-2">
@@ -55,14 +56,14 @@ export function AssumptionsBar({ input }: AssumptionsBarProps) {
                 </span>
               )}
           </div>
-          <div className="flex items-center gap-1">
+          {isInvesting ? <div className="flex items-center gap-1">
             <span className="text-text-muted">Tasa Asumida:</span>{" "}
             <strong className="text-dark">{expectedAnnualRate}% anual</strong>
             <ConceptHelp
               term="Tasa anual asumida"
               description="El crecimiento anual que suponemos para esta simulación."
             />
-          </div>
+          </div> : <div><span className="text-text-muted">Ahorro:</span>{" "}<strong className="text-dark">sin rendimiento</strong></div>}
           <div className="flex items-center gap-1">
             <span className="text-text-muted">Inflación Asumida:</span>{" "}
             <strong className="text-dark">{annualInflationRate}% anual</strong>
@@ -84,8 +85,7 @@ export function AssumptionsBar({ input }: AssumptionsBarProps) {
         <span>
           <strong>Nota de simulación: </strong>
           Los resultados son proyecciones matemáticas calculadas bajo los
-          supuestos ingresados. No representan rentabilidades garantizadas ni
-          predicciones de mercado.
+          supuestos ingresados. {isInvesting ? "El rendimiento no está garantizado ni es una predicción de mercado." : "La simulación usa rendimiento 0% y mantiene la inflación como factor separado."}
         </span>
       </div>
     </div>

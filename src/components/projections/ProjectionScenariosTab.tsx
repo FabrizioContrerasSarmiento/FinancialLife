@@ -21,6 +21,7 @@ export interface ProjectionScenariosTabProps {
 
 export function ProjectionScenariosTab({ input }: ProjectionScenariosTabProps) {
   const { currency } = input;
+  const isInvesting = input.isInvesting ?? input.expectedAnnualRate !== 0;
 
   const scenarios: ScenarioComparison = calculateScenarios(input);
   const sensitivity: SensitivityMatrix = calculateSensitivity(input);
@@ -30,7 +31,7 @@ export function ProjectionScenariosTab({ input }: ProjectionScenariosTabProps) {
   return (
     <div className="space-y-6">
       {/* 1. COMPARATIVA DE ESCENARIOS */}
-      <div className="bg-white border border-line-subtle rounded-xs shadow-xs p-5 space-y-4">
+      {isInvesting && <div className="bg-white border border-line-subtle rounded-xs shadow-xs p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-line-subtle">
           <div className="flex items-center gap-2">
             <span className="p-1.5 bg-soft-blue text-electric-blue rounded-xs">
@@ -186,7 +187,7 @@ export function ProjectionScenariosTab({ input }: ProjectionScenariosTabProps) {
           <Info className="w-4 h-4 text-electric-blue shrink-0" />
           <span>{summary}</span>
         </div>
-      </div>
+      </div>}
 
       {/* 2. MATRIZ DE SENSIBILIDAD */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -247,7 +248,7 @@ export function ProjectionScenariosTab({ input }: ProjectionScenariosTabProps) {
               </span>
               <ConceptHelp
                 term="Sensibilidad de plazo"
-                description="Muestra cómo se multiplica tu dinero si dejas que el interés compuesto actúe durante más años."
+                description={isInvesting ? "Muestra cómo cambia el resultado al extender el plazo de aportes y capitalización." : "Muestra cómo cambia el ahorro acumulado al extender el plazo de aportes."}
               />
             </div>
             <span className="font-mono text-[10px] text-text-muted">

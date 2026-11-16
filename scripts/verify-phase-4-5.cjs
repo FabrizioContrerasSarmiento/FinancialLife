@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 // Focused Phase 4.5 checks: pure goal tracking, planner mapping and AI minimization.
 const fs=require("node:fs"),path=require("node:path"),Module=require("node:module"),ts=require("typescript"),assert=require("node:assert/strict");
 const resolve=Module._resolveFilename;

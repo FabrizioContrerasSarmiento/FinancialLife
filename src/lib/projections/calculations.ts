@@ -52,8 +52,9 @@ export function calculateLongTermProjection(
     max: 100,
     requireInteger: false,
   });
+  const isInvesting = input.isInvesting ?? input.expectedAnnualRate !== 0;
   const annualRate = validateRate(
-    input.expectedAnnualRate,
+    isInvesting ? input.expectedAnnualRate : 0,
     "expectedAnnualRate",
     {
       allowNegative: true,

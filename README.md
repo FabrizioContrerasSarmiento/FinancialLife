@@ -1,259 +1,299 @@
-# FinancialLife UMAI — pre-Fase 5
+# FinancialLife UMAI
 
-Versión académica de FinLife con Next.js App Router, TypeScript, React, Tailwind CSS, Firebase Authentication y Cloud Firestore. Vercel es el destino previsto; no se realizó deploy.
+FinancialLife UMAI es una aplicación web educativa para personas que quieren comprender, planificar y registrar sus finanzas personales sin depender de una cuenta para realizar simulaciones. Reúne calculadoras, planificadores, presupuesto, inversiones y backtesting; la autenticación se utiliza para persistir información privada y recuperarla desde cualquier sesión del mismo usuario.
 
-## Correcciones pre-Fase 5
+- Aplicación desplegada: [financial-life-kappa.vercel.app](https://financial-life-kappa.vercel.app)
+- Repositorio configurado: [FabrizioContrerasSarmiento/FinancialLife](https://github.com/FabrizioContrerasSarmiento/FinancialLife)
+- Cátedra: Programación III, UMAI
 
-Login con creación de cuenta integrada, ruta privada `/movimientos`, catálogos separados de calculadoras y planificadores y conversor con proveedor público. El acceso al proveedor está bloqueado en este entorno; se muestra indisponibilidad sin cotizaciones inventadas. Ver [problemas, soluciones y pruebas](docs/correcciones-pre-fase-5.md).
+El alias público de Vercel respondió HTTP 200 durante la auditoría del 16 de noviembre de 2026. El remoto Git está configurado con la URL indicada, pero el acceso anónimo a GitHub respondió 404; por lo tanto, su visibilidad pública debe revisarse antes de la entrega.
 
-## Asistente financiero con IA
+## Problema y propuesta
 
-Migrado desde el commit original `39e957f`: misma pantalla, prompt educativo, rechazo de señales de compra/venta, respuesta única y fallback, ahora mediante un Route Handler Next.js y OpenRouter solo con modelos gratuitos. La clave queda en servidor, Firebase verifica la sesión sin confiar en UID del cliente y el envío exige consentimiento explícito. Se comprobó `openrouter/free` con respuestas reales; la prueba final fue servida por `dots-studio/dots-3-note-preview:free`. Consultá [configuración, seguridad, pruebas y diferencias](docs/asistente-ia.md).
+Las herramientas financieras suelen estar fragmentadas entre calculadoras aisladas, aplicaciones de presupuesto y plataformas de inversión. También pueden exigir registro antes de permitir una primera exploración. FinancialLife busca reducir esa fricción mediante una experiencia unificada y educativa:
 
-## Planificación, historial y cuenta
+- las simulaciones y herramientas principales son públicas;
+- los supuestos, monedas, tasas y fuentes se muestran de forma explícita;
+- el guardado es opcional y se asocia al usuario autenticado;
+- los resultados se presentan como estimaciones, no como promesas ni recomendaciones financieras.
 
-Migrados del frontend original: planificador de metas, presupuesto, proyecciones/retiro, conversor de monedas, dashboard de planes, historial unificado, cuenta, recuperación y alertas. Persistencia Firebase por UID con guardado explícito. Consultá [cobertura](docs/cobertura-finlife.md) y [Fase 4](docs/fase-4.md) para archivos, verificaciones y diferencias. Reglas aún sin publicar; prueba remota pendiente.
+## Objetivos
 
-## Inversiones y backtesting
+1. Facilitar cálculos financieros frecuentes con entradas comprensibles y validación.
+2. Integrar metas, presupuestos, proyecciones, movimientos e inversiones en una misma navegación.
+3. Permitir registro e inicio de sesión mediante Firebase Authentication con email/contraseña y Google.
+4. Persistir cada dato privado bajo el UID de su propietario en Cloud Firestore.
+5. Explicar resultados mediante un asistente educativo, con consentimiento previo y sin reemplazar los motores de cálculo.
+6. Aplicar App Router, componentes reutilizables, Context, hooks, formularios, estados de carga/error/vacío y Route Handlers.
 
-Migrados del nuevo commit `39e957f`: educación de inversiones, widget TradingView, exploración y comparación de activos, carteras y backtesting educativo. Historial de estrategias con guardado explícito por UID. Ver [Fase 3](docs/fase-3.md) para datos, límites, nuevas reglas a publicar y verificación manual.
+## Funcionalidades principales
 
-## Home y calculadoras
+### Uso público
 
-Home original migrada y ampliada, ocho calculadoras originales y una interfaz de préstamos con su motor de amortización. Consultá [Fase 2](docs/fase-2.md) para el inventario, límites y verificación manual de cada herramienta.
+- Calculadoras de interés compuesto, ahorro, inflación, préstamos, auto, viaje, jubilación, fondo de emergencia y objetivos.
+- Conversor de monedas con una cotización externa de referencia.
+- Planificador de metas, presupuesto mensual y proyecciones de largo plazo.
+- Exploración y comparación de activos, simulación de carteras y gráficos de TradingView.
+- Backtesting educativo con aportes periódicos, capital inicial, carteras y comparación de estrategias.
+- Asistente contextual flotante en las herramientas. Antes de enviar parámetros o resultados a OpenRouter muestra el contexto y solicita consentimiento.
 
-## Inicio
+### Con cuenta
 
-Node.js >= 20.9 y npm. Desde la raíz:
+- Registro e inicio de sesión con email/contraseña o Google; recuperación de contraseña y cierre de sesión.
+- CRUD de movimientos, metas y aportes, presupuestos, proyecciones, backtests y resultados guardados.
+- Biblioteca unificada en `/mis-guardados`, historial, alertas, dashboard y gestión de cuenta.
+- Recuperación de parámetros guardados al volver a abrir la herramienta de origen.
+
+Las operaciones financieras reales, transferencias, pagos y custodia de fondos no forman parte del proyecto.
+
+## Benchmark
+
+| Plataforma | Problema que resuelve y público | Referencia tomada | Diferencia de FinancialLife |
+| --- | --- | --- | --- |
+| [Wallet by BudgetBakers](https://support.budgetbakers.com/hc/en-us/articles/12212428113810-What-is-the-Wallet-app) | Seguimiento de gastos, presupuestos, objetivos e informes para finanzas personales; admite carga manual y sincronización bancaria. | Organización de movimientos, presupuestos, metas y lectura rápida del estado financiero. | FinancialLife no se conecta a bancos ni mueve dinero; prioriza simuladores educativos públicos y supuestos explícitos. |
+| [Fintual](https://fintual.com/) | Plataforma regulada de inversión con alternativas por plazo, reserva y jubilación. | Lenguaje accesible, organización de objetivos y explicación de inversión para personas no expertas. | FinancialLife no administra inversiones: calcula escenarios hipotéticos y separa los cálculos de cualquier orientación generada por IA. |
+| [Portfolio Visualizer](https://www.portfoliovisualizer.com/backtest-portfolio) | Construcción y comparación de carteras históricas, métricas de riesgo, drawdown, aportes y rebalanceo. | Comparación de estrategias, evolución histórica y advertencias sobre resultados hipotéticos. | FinancialLife ofrece un catálogo acotado y una experiencia en español integrada con planificación personal; no pretende igualar su cobertura de activos o métricas. |
+
+## Tecnologías
+
+- Next.js 16.4.5 con App Router, Cache Components y Partial Prefetching.
+- React 19.3 y TypeScript 5.
+- Tailwind CSS 4 y componentes propios; Recharts para visualizaciones.
+- Firebase Authentication y SDK Web de Cloud Firestore.
+- OpenRouter para el asistente educativo, mediante un Route Handler y una clave solo de servidor.
+- API de estadísticas del BCRA, ExchangeRate-API Open Access y widget de TradingView.
+- Vercel como plataforma del despliegue existente.
+
+## Arquitectura general
+
+```mermaid
+flowchart LR
+    U[Usuario o visitante] --> UI[Next.js App Router\nServer + Client Components]
+    UI --> AUTH[Firebase Authentication]
+    UI --> FS[Cloud Firestore\nusers/uid/...]
+    FS --> RULES[Reglas por UID\ny validación de esquema]
+    UI --> API[Route Handlers /api/*]
+    API --> OR[OpenRouter]
+    API --> BCRA[BCRA]
+    API --> FX[ExchangeRate-API]
+```
+
+Responsabilidades principales:
+
+- `src/app`: rutas, metadata, estados `loading`/`error` y Route Handlers.
+- `src/components`: interfaz reutilizable, navegación, autenticación, guardado, metas, presupuesto, inversión y backtesting.
+- `src/lib/finance`, `src/lib/goals`, `src/lib/budget`, `src/lib/projections`, `src/lib/backtesting`: cálculos y validaciones de dominio.
+- `src/lib/persistence`: acceso del cliente a colecciones privadas de Firestore.
+- `src/lib/assistant` y `src/lib/server`: minimización del contexto, validación, sesión opcional, rate limit y conexión de servidor con OpenRouter.
+- `firestore.rules`: autorización por UID y restricciones de campos, tipos y rangos.
+
+## React y Next.js utilizados realmente
+
+### Server Components
+
+Los `page.tsx` y `layout.tsx` son Server Components por defecto. Definen metadata, componen páginas y mantienen en servidor la estructura que no necesita APIs del navegador. Ejemplos: `src/app/layout.tsx`, las páginas de calculadoras y los wrappers de historial, cuenta y presupuesto.
+
+### Client Components, hooks y Context
+
+Los archivos interactivos usan `"use client"` para formularios, Firebase, efectos y gráficos. Se utilizan:
+
+- `useState` para formularios, resultados, modales y estados de petición;
+- `useEffect` para observar la sesión, cargar datos y limpiar suscripciones;
+- `useMemo`, `useCallback` y `useRef` en filtros, restauración y cálculos derivados;
+- hooks propios como `useAuth` y `useDialogFocus`;
+- `AuthContext` para la sesión global y `CurrencyContext` para preferencias monetarias donde corresponde.
+
+### Formularios
+
+Login, registro, recuperación de contraseña, movimientos, metas, presupuesto, proyecciones y calculadoras usan formularios controlados del cliente con validación antes de escribir. Firestore vuelve a validar el esquema mediante reglas; la interfaz no es la frontera de seguridad.
+
+### Route Handlers y Server Actions
+
+Se utilizan tres Route Handlers:
+
+- `POST /api/asistente`: valida tamaño y esquema, exige consentimiento, aplica rate limit, verifica el token Firebase cuando existe y consulta OpenRouter.
+- `GET /api/indicadores`: consulta y valida series del BCRA.
+- `GET /api/exchange-rates`: consulta y valida cotizaciones de referencia.
+
+No se utilizan Server Actions. Las escrituras privadas se realizan con el SDK cliente de Firebase y se autorizan con reglas de Firestore. Esta decisión evita mantener una sesión propia de servidor, pero hace que la protección visual de páginas privadas ocurra tras hidratar el cliente.
+
+## Rutas principales
+
+| Acceso | Rutas | Propósito |
+| --- | --- | --- |
+| Público | `/`, `/calculadoras`, `/calculadoras/*`, `/planificadores` | Descubrimiento y calculadoras. |
+| Público | `/planificador`, `/presupuesto`, `/proyecciones` | Planificación sin guardado obligatorio. |
+| Público | `/inversiones`, `/mercados`, `/simulador-inversiones`, `/backtesting` | Educación, carteras y pruebas históricas. |
+| Autenticación | `/login`, `/registro`, `/forgot-password` | Acceso, alta y recuperación. |
+| Privado en cliente | `/dashboard`, `/movimientos`, `/mis-guardados`, `/historial`, `/historial/backtesting` | Datos asociados al usuario. |
+| Privado en cliente | `/cuenta`, `/alertas`, `/asistente` | Perfil, alertas y pantalla general del asistente. |
+| Diagnóstico | `/health` | Comprueba configuración local del SDK; no certifica conectividad ni reglas publicadas. |
+
+El asistente contextual dentro de herramientas públicas admite visitantes con rate limit por dirección. La pantalla general `/asistente` requiere sesión. Los guardados usan query strings como `?id=...`; actualmente no existe una ruta dinámica `[id]`, requisito académico que permanece pendiente para no agregar una funcionalidad artificial durante la auditoría final.
+
+## Modelo de datos
+
+Todos los datos privados se ubican bajo `users/{uid}`:
+
+| Ruta Firestore | Contenido |
+| --- | --- |
+| `transactions/{id}` | Ingresos y gastos por fecha, categoría, moneda y unidad. |
+| `goals/{id}` | Meta, plazo, aporte, supuestos y estado. |
+| `goals/{id}/contributions/{id}` | Aportes registrados para el seguimiento. |
+| `budgets/{id}` | Cabecera mensual, moneda y totales. |
+| `budgets/{id}/entries/{id}` | Ingresos, gastos, ahorros y metas del presupuesto. |
+| `projections/{id}` | Entradas y supuestos de una proyección de largo plazo. |
+| `backtests/{id}` | Nombre y configuración de la estrategia. |
+| `savedItems/{id}` | Herramienta, ruta, parámetros y resultado serializados. |
+| `preferences/alerts` | Preferencias booleanas de avisos. |
+| `alerts/{id}` | Avisos generados para metas y presupuestos. |
+
+Los montos se guardan en unidades monetarias mayores con `unit: "major"`. No se realizan conversiones implícitas entre documentos.
+
+## Seguridad
+
+`firestore.rules` aplica las siguientes garantías locales:
+
+- exige una sesión y que `request.auth.uid` coincida con el `{uid}` de la ruta;
+- deniega por defecto cualquier ruta no declarada;
+- valida claves admitidas, tipos, rangos, fechas, monedas y timestamps;
+- conserva `createdAt` en actualizaciones relevantes;
+- comprueba la moneda del padre en aportes y partidas vinculadas.
+
+La auditoría ejecutó el emulador con dos identidades simuladas (`alice` y `bob`) y un visitante. Pasaron 126 comprobaciones de listado y CRUD sobre todas las rutas usadas. Esto valida el archivo local, no confirma que sea idéntico a las reglas publicadas en `financiallife-e5050`. No se publicaron reglas ni se modificó Firebase de producción.
+
+No se probaron dos cuentas reales. Por ese motivo no se declara verificada la separación en producción. La publicación y la prueba cruzada real requieren autorización y ejecución manual.
+
+## Fuentes económicas y financieras
+
+| Dato | Fuente | Tratamiento |
+| --- | --- | --- |
+| Inflación interanual argentina | [API de estadísticas del BCRA, variable 28](https://api.bcra.gob.ar/estadisticas/v4.0/monetarias?idVariable=28) | Se validan descripción, periodicidad, unidad, fecha y antigüedad máxima. |
+| Tasa de depósitos a 30 días | [API de estadísticas del BCRA, variable 12](https://api.bcra.gob.ar/estadisticas/v4.0/monetarias?idVariable=12) | Se informa TNA o equivalente anual con renovación mensual; no se promete una tasa futura. |
+| Conversión de monedas | [ExchangeRate-API Open Access](https://www.exchangerate-api.com/docs/free) | Referencia indicativa diaria; no representa dólar oficial, blue ni precio de operación. |
+| Gráficos de mercado | [TradingView](https://www.tradingview.com/) | Widget externo sujeto a disponibilidad y demoras del mercado. |
+| Explicaciones IA | [OpenRouter](https://openrouter.ai/) | Solo modelos gratuitos admitidos por configuración; contexto minimizado y consentimiento explícito. |
+
+Si una fuente externa falla, la aplicación conserva el valor manual o informa indisponibilidad; no inventa cotizaciones ni indicadores.
+
+## Instalación
+
+Requisitos: Node.js 20.9 o superior y npm.
 
 ```bash
+git clone https://github.com/FabrizioContrerasSarmiento/FinancialLife.git
+cd FinancialLife
 npm ci
-# Solo si todavía no existe .env.local:
 cp .env.example .env.local
 npm run dev
 ```
 
-Completá las seis variables de `.env.example` con la configuración Web de Firebase y agregá `OPENROUTER_API_KEY` y `OPENROUTER_MODEL=openrouter/free`. En el entorno de desarrollo actual ya están en `.env.local`, que permanece ignorado por Git. En otros equipos y en Vercel deben cargarse nuevamente. Las variables `NEXT_PUBLIC_*` son públicas en el navegador; la clave OpenRouter nunca debe llevar ese prefijo ni subirse al repositorio.
+En Windows PowerShell, el copiado equivalente es:
 
-## Flujo implementado
-
-- `/registro`: email/password, confirmación de contraseña y Google.
-- `/login`: email/password y Google; conserva un destino local mediante `next`.
-- `/dashboard`: ingresos, gastos, balance y alta, listado, edición y eliminación de movimientos, separados por moneda y mes, junto al resumen original de planes.
-- Logout y navegación según sesión. Menú móvil y desplegable de herramientas.
-- Estados de sesión, carga, lista vacía, errores y confirmación de eliminación.
-- Una suscripción de Firestore por usuario, limpiada al cambiar sesión.
-
-Los documentos están en `users/{uid}/transactions/{id}` y contienen `type` (`income`/`expense`), `amount`, `category`, `description`, `date` (`YYYY-MM-DD`), `currency`, `unit: major` y `createdAt` (timestamp del servidor, inmutable). El monto debe ser positivo, de hasta 1.000.000.000 y con hasta dos decimales. Las categorías admiten 60 caracteres y las descripciones 500. Las fechas admitidas van de 1900 a 2099.
-
-## Firebase Console: pasos manuales
-
-En el proyecto `financiallife-e5050`:
-
-1. Authentication → Sign-in method: habilitar Email/Password y Google. Configurar email de soporte de Google.
-2. Authentication → Settings → Authorized domains: agregar `localhost` para desarrollo y el dominio final que se utilice en Vercel. No pegar URLs con rutas.
-3. Crear Cloud Firestore si todavía no existe, elegir la región y usar modo de producción.
-4. Publicar las reglas de este repositorio antes de usar movimientos, planes, historial y alertas. Ver colecciones y prueba entre cuentas en docs/fase-4.md.
-5. En Vercel, cuando se decida desplegar, configurar las seis variables Web, las dos variables OpenRouter de `.env.example` y autorizar ese dominio en Firebase.
-
-No se han activado proveedores de Firebase, publicado reglas ni creado datos remotos desde esta tarea.
-
-## Publicación de reglas
-
-Crear `firestore.rules` localmente **no publica las reglas**. Desde esta carpeta, con una cuenta autorizada:
-
-```bash
-npx firebase-tools login
-npx firebase-tools deploy --only firestore:rules --project financiallife-e5050
+```powershell
+Copy-Item .env.example .env.local
 ```
 
-Alternativa: copiar `firestore.rules` en Firebase Console → Firestore Database → Rules y pulsar **Publicar**. Revisar las reglas actuales antes de reemplazarlas si ese proyecto ya sirve a otra aplicación.
+### Variables de entorno
 
-AuthContext protege la interfaz y redirige visitantes; **las reglas protegen los datos**. No hay una cookie de sesión propia ni se exponen movimientos en HTML de servidor. Toda operación SDK deriva el UID de `auth.currentUser`; las reglas comparan ese UID con `request.auth.uid`. El Route Handler del asistente vuelve a verificar el ID token en Firebase y deriva allí el UID, sin aceptar uno enviado por el cliente. Accesos a otros usuarios y rutas desconocidas se deniegan. No se almacenan contraseñas ni tokens manualmente; Firebase SDK gestiona la sesión. No hay Firebase Admin ni llamadas al backend Java.
+Completar sin subir valores secretos:
 
-## Cómo probar el flujo completo
+| Variable | Exposición | Uso |
+| --- | --- | --- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Pública en navegador | Configuración Web de Firebase; no es una clave Admin. |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Pública | Dominio de Authentication. |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Pública | Debe apuntar a `financiallife-e5050` para este proyecto. |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Pública | Parte de la configuración Web. |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Pública | Parte de la configuración Web. |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | Pública | Identificador de la aplicación Web. |
+| `OPENROUTER_API_KEY` | Solo servidor | Credencial de OpenRouter. Nunca usar prefijo `NEXT_PUBLIC_`. |
+| `OPENROUTER_MODEL` | Solo servidor | `openrouter/free` o un modelo cuyo identificador termina en `:free`. |
 
-1. Habilitar los servicios y publicar las reglas siguiendo los pasos anteriores.
-2. Abrir `/dashboard?origen=prueba` sin sesión: debe redirigir a login conservando `next`.
-3. Ir a registro, crear una cuenta de prueba con email/password: debe volver al dashboard.
-4. Crear un ingreso de 1000 y un gasto de 250: ver ingresos 1000, gastos 250 y balance 750.
-5. Recargar: ambos movimientos deben persistir. Editar el gasto a 300: balance 700.
-6. Eliminar un movimiento, cancelar otra eliminación y verificar ambos resultados.
-7. Cerrar sesión e ingresar nuevamente. Repetir el acceso mediante Google.
-8. En otra cuenta, el listado debe estar vacío. Intentar acceder al UID anterior desde el simulador de reglas debe denegarse.
-9. Probar monto cero/negativo, fecha inexistente y campos vacíos. Verificar estados de error ante reglas no publicadas o conexión interrumpida.
-10. En móvil, tablet y escritorio: abrir/cerrar menú, usar desplegable, completar formulario y revisar ausencia de desbordamientos.
+`.env.local` está ignorado por Git. La auditoría no encontró patrones de claves privadas, claves OpenRouter ni claves Firebase reales en archivos versionados.
 
-## Fidelidad y alcance
+## Comandos de calidad
 
-Referencia: `FabrizioContrerasSarmiento/FinLife`, frontend leído sin modificarlo.
+```bash
+npx tsc --noEmit
+npm run lint
+node scripts/verify-finance.cjs
+node scripts/verify-planning.cjs
+node scripts/verify-investments.cjs
+node scripts/verify-economic.cjs
+node scripts/verify-exchange-rates.cjs
+node scripts/verify-assistant.cjs --live
+node scripts/verify-phase-4-5.cjs
+npx firebase-tools emulators:exec --only firestore --project demo-finlife "node scripts/verify-firestore-rules.mjs"
+npm run build
+```
 
-- Header: markup, logo FL, altura, colores, posición sticky y breakpoint móvil del original; nombre adaptado a FinancialLife UMAI y navegación por sesión.
-- Footer: misma composición de columnas 5/3/4, fondo, espaciados y jerarquía; enlaces y textos adaptados al alcance académico.
-- Tipografías Manrope y DM Mono del original, servidas localmente con licencias OFL en `public/fonts/`.
-- Portada existente conservada, retirando su Header/Footer duplicados y actualizando el estado de fase.
-- Dashboard: adaptación de la cabecera y tarjetas de `BudgetHeader`/`BudgetMetrics` al ABM. No es una copia del presupuesto completo del original.
-- El original consultado no contiene login funcional ni dashboard autenticado: esos formularios son nuevos con su lenguaje visual. Su `/registro` era una página informativa para invitados.
-- Calculadoras migradas en Fase 2: ver `docs/fase-2.md`. TradingView e inversiones se incorporaron en Fase 3; el asistente IA se migró en pre-Fase 5. Pagos continúan fuera del alcance.
+## Pruebas realizadas el 16/11/2026
 
-Las páginas y metadata permanecen en Server Components; AuthProvider, formularios, navegación interactiva y dashboard usan Client Components por Firebase, suscripciones y eventos. Header/Footer se montan una sola vez en el layout global.
+- TypeScript: aprobado.
+- ESLint global: aprobado después de ajustar la configuración de scripts CommonJS de verificación.
+- 191 aserciones funcionales: 12 financieras, 29 de planificación, 23 de inversiones/backtesting, 23 económicas, 19 de cambio, 64 del asistente —incluida una consulta real a OpenRouter— y 21 de seguimiento/minimización.
+- Firestore Emulator: 126 comprobaciones de acceso, aislamiento y CRUD aprobadas con propietario, segunda identidad simulada y visitante.
+- Build Next.js de producción: aprobado; compilación, TypeScript y generación de 38 páginas completadas.
+- Fuentes reales: BCRA respondió IPC y tasa; ExchangeRate-API respondió USD/ARS después de una primera indisponibilidad transitoria correctamente informada.
+- Vercel: el último deployment de `main` figura `READY` y el alias público respondió HTTP 200. Los cambios locales de esta auditoría no fueron desplegados.
 
-## Verificación y límites
+## Capturas reales
 
-Se verificaron tipos, ESLint solo en archivos nuevos relevantes, validaciones de entradas/redirecciones y respuestas HTTP de portada, login, registro y dashboard en modo desarrollo. No se ejecutaron build, lint global ni suites completas. La respuesta HTTP del dashboard valida su carga, no un acceso autenticado a datos. Pasaron 19 aserciones puntuales sobre validación de movimientos y destinos de redirección. Para el asistente pasaron 43 aserciones sintéticas, el Route Handler devolvió 401 sin sesión en modo desarrollo y una prueba real de OpenRouter sumó dos comprobaciones; el flujo de navegador autenticado queda pendiente. Ver [detalle](docs/asistente-ia.md).
+Capturas obtenidas del build de producción local auditado:
 
-Las pruebas de seguridad en emulador quedaron **sin ejecutar**: la descarga oficial desde `storage.googleapis.com` fue bloqueada por la red del entorno (HTTP 403). Debe permitirse ese dominio en la configuración de red para repetirlas. No se afirma que las reglas hayan sido validadas por el emulador ni desplegadas. Para operar Firebase desde un entorno con red restringida también se necesita acceso a `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, `firestore.googleapis.com`, `financiallife-e5050.firebaseapp.com` y a los destinos del acceso con Google.
+![Portada de FinancialLife en escritorio](docs/capturas/inicio-escritorio.png)
 
-El flujo real contra Firebase y el inicio de sesión Google requieren los pasos manuales anteriores. La lista carga todos los movimientos y ordena por fecha; la paginación queda pendiente para grandes volúmenes. No se habilitó caché persistente de Firestore.
+![Calculadora de interés compuesto en viewport móvil](docs/capturas/calculadora-movil.png)
 
-## Uso de IA
+La automatización de una sesión de Chrome existente se detuvo por no poder verificar con seguridad la URL activa. Las capturas se obtuvieron luego mediante una instancia headless aislada. No se completó una matriz visual de todas las rutas ni una prueba autenticada móvil.
 
-Codex se utilizó para adaptar el diseño de referencia y preparar Auth, ABM, reglas, la migración TypeScript del asistente y documentación. OpenRouter procesa únicamente las consultas que la persona acepta enviar desde `/asistente`; no recibe datos automáticos de Firestore. La reflexión y validación académica del estudiante quedan pendientes.
+## Limitaciones y pendientes conocidos
 
----
+- Verificar registro, login, Google, logout, recuperación y CRUD contra Firebase real con dos cuentas de prueba.
+- Comparar y publicar `firestore.rules` en producción solo con autorización expresa.
+- Confirmar que el dominio de Vercel esté autorizado en Firebase Authentication.
+- Revisar la visibilidad pública del repositorio GitHub, que respondió 404 sin autenticación.
+- Agregar una ruta dinámica real solo si se define un caso de uso académico válido; actualmente se usa `?id=`.
+- La protección de páginas privadas es una redirección de cliente. La confidencialidad de los datos depende de las reglas; no existe cookie de sesión propia ni middleware de autenticación.
+- Las series históricas incluidas para AL30 y MERVAL están vacías; la interfaz debe tratarlas como no disponibles. La cobertura verificada de SPY, QQQ, AGG y GLD es de 61 observaciones por serie.
+- El rate limit del asistente vive en memoria por instancia y no es distribuido entre funciones de Vercel.
+- No hay paginación de Firestore para historiales grandes.
 
-## Consigna original de la cursada
+## Declaración de uso de Inteligencia Artificial
 
-# TP Final — Aplicación web completa
+### A. IA utilizada durante el desarrollo
 
-> Programación III · UMAI
-> Tema libre · Next.js · Firebase / PostgreSQL · Vercel
+Se utilizó Codex como apoyo durante el desarrollo y la auditoría para consultar dudas técnicas, planificar tareas, proponer implementaciones, revisar código, detectar errores, preparar pruebas y redactar documentación. El uso de IA no elimina la responsabilidad del autor del proyecto: las propuestas deben comprenderse, contrastarse con la implementación real y validarse mediante pruebas antes de incorporarse.
 
-## Descripción
+Esta declaración no afirma que todo el código haya sido escrito manualmente. Tampoco atribuye al sistema de IA decisiones que corresponden al responsable del proyecto y de la entrega académica.
 
-Desarrollar una aplicación web completa, de tema y tipo a elección, que integre lo trabajado durante la cursada.
+### B. IA integrada en FinancialLife
 
-El tipo de proyecto es libre: SaaS, ecommerce, experiencia experimental o transmedia, red social de nicho, herramienta interna, plataforma de contenido, etc. Puede retomar y extender un TP anterior o ser una idea nueva.
+FinancialLife incorpora un asistente financiero educativo conectado a OpenRouter. El asistente puede explicar resultados ya producidos por calculadoras, presupuestos, planificadores, metas e inversiones. Los motores TypeScript de la aplicación realizan los cálculos; el modelo no sustituye esas fórmulas.
 
-El resultado debe ser una aplicación funcional, publicada y con un nivel de terminación que permita usarla en producción en el futuro. No se busca cantidad de pantallas, sino una app coherente, bien resuelta y que demuestre lo aprendido.
+Antes de compartir el contexto visible de una simulación o meta, la interfaz muestra qué datos se enviarán y solicita consentimiento. El contexto se minimiza y excluye campos de identidad conocidos. La IA:
 
-## Objetivo
+- ofrece orientación educativa;
+- no garantiza resultados financieros;
+- no reemplaza asesoramiento profesional;
+- rechaza señales personalizadas de compra o venta y predicciones;
+- depende de un proveedor externo, sus modelos disponibles y sus límites de servicio.
 
-Diseñar, desarrollar y publicar una aplicación web propia que:
+### C. Reflexión crítica
 
-- Resuelva un problema o proponga una experiencia concreta para un usuario definido.
-- Integre frontend, autenticación, persistencia de datos y deploy.
-- Aplique los conceptos de React y Next.js vistos en clase.
-- Pueda ser explicada y defendida técnicamente por quien la desarrolló.
+La IA aceleró la exploración de alternativas, la revisión transversal y la documentación de una base de código amplia. También introdujo riesgos: propuestas incompatibles con la versión real del framework, exceso de confianza, errores sutiles y textos que podían afirmar pruebas no ejecutadas. El aprendizaje principal fue separar propuesta de evidencia: leer la documentación local, inspeccionar el código, probar los caminos críticos y registrar las limitaciones.
 
-## Benchmark
+En la funcionalidad integrada, la ventaja es ofrecer explicaciones accesibles y contextuales. Sus límites son la variabilidad de respuestas, la posible indisponibilidad del proveedor, el tratamiento externo de datos consentidos y la incapacidad del modelo para garantizar precisión financiera. Por eso FinancialLife conserva cálculos deterministas, advertencias, minimización de contexto y control explícito del usuario.
 
-Antes de programar, cada estudiante debe analizar entre **2 y 3 productos existentes** similares a su propuesta y documentar en el README:
+## Defensa técnica y entrega
 
-- Nombre y enlace de cada referencia.
-- Qué problema resuelven y para quién.
-- Funcionalidades principales.
-- Qué se toma como referencia (flujo, navegación, diseño, modelo de datos).
-- Qué diferencia a la propuesta propia.
+- [Guion y preguntas para la defensa](docs/defensa-final.md)
+- [Checklist de entrega](docs/checklist-entrega.md)
+- [Cobertura funcional](docs/cobertura-finlife.md)
+- [Asistente IA](docs/asistente-ia.md)
+- [Guardado universal](docs/guardado-universal.md)
+- [Factores de cálculo](docs/factores-calculo.md)
 
-Referencias posibles según el tipo de proyecto:
+## Conclusiones
 
-| Tipo | Referencias |
-| --- | --- |
-| SaaS / productividad | Notion, Linear, Trello, Todoist, Cal.com |
-| Ecommerce | Tiendanube, tiendas en Shopify, Mercado Libre |
-| Comunidad / contenido | Letterboxd, Goodreads, Product Hunt |
-| Experimental / transmedia | Sitios premiados en Awwwards, referencias del TP6 |
-
-## Stack sugerido
-
-- **Next.js** (App Router, JavaScript) + **Tailwind CSS**.
-- **Firebase Authentication** para el login.
-- **Base de datos**, una de las dos opciones:
-  - **Cloud Firestore** (Firebase).
-  - **PostgreSQL** hosteado en **Neon**.
-- **Vercel** para el deploy.
-
-Se pueden sumar otras librerías o servicios (Three.js, Stripe en modo test, Resend, Vercel Blob, etc.) siempre que se justifique su uso en el README.
-
-## Requisitos mínimos
-
-### Producto
-
-- Propuesta definida en una oración: qué es, para quién y qué problema resuelve.
-- Al menos una entidad principal propia del dominio con ABM (alta, baja, modificación y listado).
-- Rutas públicas y rutas privadas.
-- Flujo completo de punta a punta: un usuario puede registrarse, usar la funcionalidad principal y ver el resultado persistido.
-- Diseño responsive, consistente y con jerarquía visual clara.
-
-### React y Next.js
-
-Se espera ver aplicados los conceptos trabajados en clase:
-
-- Componentes reutilizables y comunicación mediante props.
-- `useState` y `useEffect` usados donde corresponde.
-- Renderizado de listas con `map` y `key`, y renderizado condicional.
-- Manejo de eventos y formularios con validación.
-- Estado global con Context API cuando la app lo requiera (usuario activo, carrito, preferencias).
-- App Router: layouts, al menos una ruta dinámica (`[id]`, `[slug]`) y navegación con `Link`.
-- Uso justificado de Server Components y Client Components (`"use client"`).
-- Escrituras mediante Server Actions o Route Handlers.
-- Estados de carga, error y vacío (`loading.js`, `error.js`, `not-found.js` o equivalentes).
-- Metadata específica por página.
-
-### Autenticación y datos
-
-- Login con Firebase Authentication (email/contraseña y al menos un proveedor social o anónimo).
-- Datos asociados al usuario autenticado.
-- Un usuario no puede leer ni modificar datos de otro: reglas de Firestore o validación en servidor.
-- Protección de rutas privadas (middleware o validación en servidor).
-- Variables de entorno fuera del repositorio, con un `.env.example` documentado.
-
-### Deploy
-
-- App publicada en Vercel y funcionando con la base de datos en la nube.
-- Datos de prueba cargados y al menos un usuario de prueba para la corrección.
-
-## Opcionales
-
-Suman valor. Se deben elegir **al menos 2**:
-
-- Roles (por ejemplo `admin` / `user`) con panel de administración.
-- Búsqueda, filtros, ordenamiento o paginación.
-- Upload de imágenes (Firebase Storage, Vercel Blob u otro).
-- Envío de emails transaccionales.
-- Pagos simulados o en modo test.
-- Dashboard con gráficos o métricas.
-- SEO: Open Graph, sitemap y metadata dinámica.
-- Dark mode o accesibilidad cuidada (teclado, contraste, textos alternativos).
-- Escena 3D o interacción experimental integrada al producto.
-
-## Uso de IA
-
-Se permite el uso de herramientas de IA (ChatGPT, Claude, Copilot, Cursor, etc.) con las mismas condiciones que en los TPs anteriores:
-
-- Incluir en el README un **consentimiento sobre el uso de IA**: qué herramientas se usaron y para qué partes del proyecto.
-- Incluir una **reflexión sobre el uso de IA**: qué aportó, qué hubo que corregir y qué se aprendió.
-- Quien entrega debe poder explicar cualquier parte del código. Lo que no se pueda explicar en la defensa no se considera aprobado.
-
-## Entregables
-
-1. Repositorio en GitHub con historial de commits del desarrollo.
-2. Link público a la app en Vercel.
-3. README del proyecto con:
-   - Nombre, propuesta en una oración y descripción.
-   - Benchmark.
-   - Tecnologías utilizadas y decisiones técnicas principales.
-   - Modelo de datos (entidades y relaciones).
-   - Mapa de navegación o diagrama de flujo.
-   - Opcionales implementados.
-   - Instrucciones de instalación, variables de entorno y usuario de prueba.
-   - Capturas de pantalla.
-   - Consentimiento y reflexión sobre el uso de IA.
-4. Presentación y demo en vivo con explicación técnica del código.
-
-## Criterios de evaluación
-
-- Funcionamiento completo del flujo principal en el deploy.
-- Correcta aplicación de los conceptos de React y Next.js.
-- Autenticación, persistencia y seguridad de los datos por usuario.
-- Organización del código: componentes, carpetas y responsabilidades.
-- Calidad del diseño y de la experiencia de uso.
-- Claridad de la documentación y del benchmark.
-- Defensa técnica del proyecto.
-
-Cualquier propuesta superadora será tenida en cuenta.
-
----
-
-**Cátedra Programación III — UMAI**
+FinancialLife integra en un mismo producto conceptos de React, Next.js, autenticación, persistencia por usuario, APIs externas y cálculos financieros. La arquitectura mantiene públicas las herramientas exploratorias y reserva la persistencia privada para usuarios autenticados. La auditoría dejó evidencia reproducible de tipos, lint, motores, APIs, reglas locales y build, y separó claramente lo comprobado de lo que todavía requiere acceso manual a producción.

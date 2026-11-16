@@ -6,6 +6,7 @@ import {
   NumberInput,
   PercentageInput,
   CalculatorChart,
+  SavingsInvestmentChoice,
 } from "@/components/calculators";
 import { CurrencyCode, formatCurrency, formatPercent } from "@/lib/formatting";
 import { calculateGoalPlan } from "@/lib/goals";
@@ -18,6 +19,7 @@ import {
   Flame,
 } from "lucide-react";
 import { UniversalSaveButton } from "@/components/persistence";
+import { annualRateForSavings, resolveInvestmentChoice } from "@/lib/finance/savings/investment-choice";
 
 export default function ObjetivoPage() {
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
@@ -26,8 +28,10 @@ export default function ObjetivoPage() {
   const [currentSavings, setCurrentSavings] = useState<number>(3000);
   const [targetMonths, setTargetMonths] = useState<number>(18);
   const [monthlyContribution, setMonthlyContribution] = useState<number>(500);
-  const [expectedAnnualReturn, setExpectedAnnualReturn] = useState<number>(4);
+  const [isInvesting, setIsInvesting] = useState(false);
+  const [expectedAnnualReturn, setExpectedAnnualReturn] = useState<number>(0);
   const [annualInflationRate, setAnnualInflationRate] = useState<number>(3.0);
+  const appliedAnnualReturn = annualRateForSavings(isInvesting, expectedAnnualReturn);
 
   const plan = calculateGoalPlan({
     name: goalName,
@@ -35,7 +39,7 @@ export default function ObjetivoPage() {
     currentAmount: currentSavings,
     targetMonths,
     periodicContribution: monthlyContribution,
-    expectedAnnualRate: expectedAnnualReturn,
+    expectedAnnualRate: appliedAnnualReturn,
     annualInflationRate,
     currency,
   });
@@ -66,7 +70,9 @@ export default function ObjetivoPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="plan de objetivo financiero"
-      saveAction={<UniversalSaveButton toolId="goal-calculator" toolLabel="Objetivo financiero" category="PLANNER" route="/calculadoras/objetivo" currency={currency} defaultName={goalName || "Objetivo financiero"} resultSummary={`Meta: ${formatCurrency(targetCost, currency)} · Aporte requerido: ${formatCurrency(plan.requiredContribution, currency)}/mes`} parameters={{currency,goalName,targetCost,currentSavings,targetMonths,monthlyContribution,expectedAnnualReturn,annualInflationRate}} result={{...plan}} onRestore={(p)=>{setCurrency(p.currency as CurrencyCode);setGoalName(String(p.goalName));setTargetCost(Number(p.targetCost));setCurrentSavings(Number(p.currentSavings));setTargetMonths(Number(p.targetMonths));setMonthlyContribution(Number(p.monthlyContribution));setExpectedAnnualReturn(Number(p.expectedAnnualReturn));setAnnualInflationRate(Number(p.annualInflationRate));}} />}
+      inputNotice="El costo es manual. Reemplazá el ejemplo por un presupuesto o cotización verificable; FinLife no aplica precios externos automáticamente."
+      saveAction={<UniversalSaveButton toolId="goal-calculator" toolLabel="Objetivo financiero" category="PLANNER" route="/calculadoras/objetivo" currency={currency} defaultName={goalName || "Objetivo financiero"} resultSummary={`Meta: ${formatCurrency(targetCost, currency)} · Aporte requerido: ${formatCurrency(plan.requiredContribution, currency)}/mes`} parameters={{currency,goalName,targetCost,currentSavings,targetMonths,monthlyContribution,isInvesting,expectedAnnualReturn:appliedAnnualReturn,annualInflationRate}} result={{...plan}} onRestore={(p)=>{const restoredRate=Number(p.expectedAnnualReturn);setCurrency(p.currency as CurrencyCode);setGoalName(String(p.goalName));setTargetCost(Number(p.targetCost));setCurrentSavings(Number(p.currentSavings));setTargetMonths(Number(p.targetMonths));setMonthlyContribution(Number(p.monthlyContribution));setIsInvesting(resolveInvestmentChoice(p.isInvesting,restoredRate));setExpectedAnnualReturn(Number.isFinite(restoredRate)?restoredRate:0);setAnnualInflationRate(Number(p.annualInflationRate));}} />}
+      disclaimer={isInvesting ? "El rendimiento es un supuesto editable y no está garantizado. Las referencias disponibles son optativas y pueden cambiar." : "El capital se proyecta con aportes y rendimiento 0%. La inflación del objetivo se mantiene como un supuesto separado."}
       inputs={
         <>
           <div className="space-y-1.5">
@@ -146,19 +152,30 @@ export default function ObjetivoPage() {
             step={50}
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <SavingsInvestmentChoice
+            isInvesting={isInvesting}
+            onChange={(value) => {
+              setIsInvesting(value);
+              if (!value) setExpectedAnnualReturn(0);
+            }}
+          >
             <PercentageInput
-              label="Rendimiento Anual"
-              hint="Tasa esperada de inversión"
+              economicCurrency={currency}
+              economicIndicator="savings-rate"
+              rateBasis="nominal"
+              label="Rendimiento Anual Esperado"
+              hint="TNA con capitalización mensual"
               value={expectedAnnualReturn}
               onChange={setExpectedAnnualReturn}
               min={0}
-              max={50}
+              max={100}
               step={0.5}
             />
+          </SavingsInvestmentChoice>
+          <div className="pt-1">
             <PercentageInput
               economicCurrency={currency}
-            label="Inflación Estimada"
+              label="Inflación Estimada"
               hint="Ajuste anual del costo"
               value={annualInflationRate}
               onChange={setAnnualInflationRate}

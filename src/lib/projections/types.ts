@@ -21,6 +21,7 @@ export interface WithdrawalPlan {
 }
 
 export interface LongTermProjectionInput {
+  isInvesting?: boolean;
   retirement?: {currentAge:number;targetAge:number;safeWithdrawalRate:number};
   initialCapital: number;
   periodicContribution: number;

@@ -1,11 +1,15 @@
 import { deleteApp, initializeApp } from "firebase/app";
 import {
-  addDoc,
   collection,
   connectFirestoreEmulator,
+  deleteDoc,
+  doc,
+  getDoc,
   getDocs,
   getFirestore,
   serverTimestamp,
+  setDoc,
+  updateDoc,
 } from "firebase/firestore";
 
 const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
@@ -58,10 +62,46 @@ async function expectDenied(operation, label) {
 const ownerDb = firestoreFor("owner", "alice");
 const otherUserDb = firestoreFor("other-user", "bob");
 const guestDb = firestoreFor("guest");
-const historyCollections = ["goals", "budgets", "projections", "backtests"];
+
+function refs(parts) {
+  return {
+    owner: doc(ownerDb, ...parts),
+    other: doc(otherUserDb, ...parts),
+    guest: doc(guestDb, ...parts),
+  };
+}
+
+async function createAndUpdateOwnedDocument(label, parts, data, update) {
+  const documentRefs = refs(parts);
+  await expectDenied(() => setDoc(documentRefs.other, data), `bob crea ${label} de alice`);
+  await expectDenied(() => setDoc(documentRefs.guest, data), `visitante crea ${label} de alice`);
+  await expectAllowed(() => setDoc(documentRefs.owner, data), `alice crea su ${label}`);
+  await expectAllowed(() => getDoc(documentRefs.owner), `alice lee su ${label}`);
+  await expectDenied(() => getDoc(documentRefs.other), `bob lee ${label} de alice`);
+  await expectDenied(() => getDoc(documentRefs.guest), `visitante lee ${label} de alice`);
+  await expectDenied(() => updateDoc(documentRefs.other, update), `bob actualiza ${label} de alice`);
+  await expectAllowed(() => updateDoc(documentRefs.owner, update), `alice actualiza su ${label}`);
+  return documentRefs;
+}
+
+async function deleteOwnedDocument(label, documentRefs) {
+  await expectDenied(() => deleteDoc(documentRefs.other), `bob elimina ${label} de alice`);
+  await expectDenied(() => deleteDoc(documentRefs.guest), `visitante elimina ${label} de alice`);
+  await expectAllowed(() => deleteDoc(documentRefs.owner), `alice elimina su ${label}`);
+}
+
+const ownerCollections = [
+  "transactions",
+  "goals",
+  "budgets",
+  "projections",
+  "backtests",
+  "savedItems",
+  "alerts",
+];
 
 try {
-  for (const name of historyCollections) {
+  for (const name of ownerCollections) {
     await expectAllowed(
       () => getDocs(collection(ownerDb, "users", "alice", name)),
       `alice lista su colección ${name}`,
@@ -76,49 +116,216 @@ try {
     );
   }
 
+  const transactionRefs = await createAndUpdateOwnedDocument(
+    "movimiento",
+    ["users", "alice", "transactions", "transaction-1"],
+    {
+      type: "income",
+      amount: 1000,
+      category: "Sueldo",
+      description: "Prueba",
+      date: "2026-11-16",
+      currency: "ARS",
+      unit: "major",
+      createdAt: serverTimestamp(),
+    },
+    { description: "Prueba actualizada" },
+  );
+
+  const goalRefs = await createAndUpdateOwnedDocument(
+    "meta",
+    ["users", "alice", "goals", "goal-1"],
+    {
+      name: "Fondo de prueba",
+      currency: "ARS",
+      unit: "major",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      targetAmount: 10000,
+      periodicContribution: 1000,
+      deadlineYears: 1,
+      targetMonths: 12,
+      currentAmount: 0,
+      selectedType: "GENERAL",
+      status: "ACTIVO",
+      assumedInflation: 0,
+      assumedReturnRate: 0,
+      isInvesting: false,
+    },
+    { name: "Fondo actualizado", updatedAt: serverTimestamp() },
+  );
+
   await expectAllowed(
     () => getDocs(collection(ownerDb, "users", "alice", "goals", "goal-1", "contributions")),
     "alice lista aportes de su objetivo",
   );
   await expectDenied(
     () => getDocs(collection(otherUserDb, "users", "alice", "goals", "goal-1", "contributions")),
-    "bob intenta listar aportes de alice",
+    "bob lista aportes de alice",
   );
-
-  const savedItem = {
-    name: "Prueba privada",
-    toolId: "compound-interest",
-    toolLabel: "Interés compuesto",
-    category: "CALCULATOR",
-    route: "/calculadoras/interes-compuesto",
+  await expectDenied(
+    () => getDocs(collection(guestDb, "users", "alice", "goals", "goal-1", "contributions")),
+    "visitante lista aportes de alice",
+  );
+  const contributionRefs = refs(["users", "alice", "goals", "goal-1", "contributions", "contribution-1"]);
+  const contribution = {
+    amount: 500,
     currency: "ARS",
-    resultSummary: "Resultado de prueba",
-    parametersJson: "{}",
-    resultJson: "{}",
-    version: 1,
     unit: "major",
+    contributionDate: "2026-11-16",
+    note: "Prueba",
     createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
   };
+  await expectDenied(() => setDoc(contributionRefs.other, contribution), "bob crea un aporte de alice");
+  await expectAllowed(() => setDoc(contributionRefs.owner, contribution), "alice crea un aporte propio");
+  await expectAllowed(() => deleteDoc(contributionRefs.owner), "alice elimina un aporte propio");
 
-  await expectAllowed(
-    () => addDoc(collection(ownerDb, "users", "alice", "savedItems"), savedItem),
-    "alice guarda un resultado propio",
+  const budgetRefs = await createAndUpdateOwnedDocument(
+    "presupuesto",
+    ["users", "alice", "budgets", "budget-1"],
+    {
+      name: "Noviembre",
+      currency: "ARS",
+      unit: "major",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      period: "MONTHLY",
+      month: "2026-11",
+      totalIncome: 1000,
+      totalExpenses: 400,
+    },
+    { name: "Noviembre actualizado", updatedAt: serverTimestamp() },
   );
-  await expectAllowed(
-    () => getDocs(collection(ownerDb, "users", "alice", "savedItems")),
-    "alice lista sus resultados guardados",
-  );
-  await expectDenied(
-    () => getDocs(collection(otherUserDb, "users", "alice", "savedItems")),
-    "bob intenta listar guardados de alice",
-  );
-  await expectDenied(
-    () => getDocs(collection(guestDb, "users", "alice", "savedItems")),
-    "visitante intenta listar guardados de alice",
+  const entryRefs = await createAndUpdateOwnedDocument(
+    "partida de presupuesto",
+    ["users", "alice", "budgets", "budget-1", "entries", "expense-1"],
+    {
+      name: "Alquiler",
+      amount: 400,
+      frequency: "MONTHLY",
+      kind: "expenses",
+      currency: "ARS",
+      unit: "major",
+      category: "Vivienda",
+      type: "FIXED",
+    },
+    { amount: 450 },
   );
 
-  console.log(`${assertions} verificaciones de aislamiento Firestore superadas.`);
+  const projectionInput = {
+    initialCapital: 1000,
+    periodicContribution: 100,
+    contributionFrequency: "MONTHLY",
+    durationYears: 1,
+    expectedAnnualRate: 0,
+    annualInflationRate: 0,
+    currency: "ARS",
+    isInvesting: false,
+  };
+  const projectionRefs = await createAndUpdateOwnedDocument(
+    "proyección",
+    ["users", "alice", "projections", "projection-1"],
+    {
+      name: "Proyección de prueba",
+      currency: "ARS",
+      unit: "major",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      initialCapital: 1000,
+      periodicContribution: 100,
+      frequency: "MONTHLY",
+      years: 1,
+      assumedRate: 0,
+      assumedInflation: 0,
+      input: projectionInput,
+    },
+    { name: "Proyección actualizada", updatedAt: serverTimestamp() },
+  );
+
+  const backtestRefs = await createAndUpdateOwnedDocument(
+    "backtest",
+    ["users", "alice", "backtests", "backtest-1"],
+    {
+      name: "Backtest de prueba",
+      unit: "major",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      config: {
+        strategy: "PERIODIC_CONTRIBUTION",
+        initialCapital: 1000,
+        periodicContribution: 100,
+        frequency: "MONTHLY",
+        currency: "USD",
+        assetId: "SPY",
+        allocations: [],
+        periodPreset: "3Y",
+        startDate: "",
+        endDate: "",
+        compareMode: "LUMP_SUM_SAME_TOTAL",
+      },
+    },
+    { name: "Backtest actualizado", updatedAt: serverTimestamp() },
+  );
+
+  const savedItemRefs = await createAndUpdateOwnedDocument(
+    "resultado guardado",
+    ["users", "alice", "savedItems", "saved-1"],
+    {
+      name: "Prueba privada",
+      toolId: "compound-interest",
+      toolLabel: "Interés compuesto",
+      category: "CALCULATOR",
+      route: "/calculadoras/interes-compuesto",
+      currency: "ARS",
+      resultSummary: "Resultado de prueba",
+      parametersJson: "{}",
+      resultJson: "{}",
+      version: 1,
+      unit: "major",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    },
+    { name: "Prueba actualizada", updatedAt: serverTimestamp() },
+  );
+
+  const preferenceRefs = await createAndUpdateOwnedDocument(
+    "preferencia de alertas",
+    ["users", "alice", "preferences", "alerts"],
+    {
+      goalReminders: true,
+      contributionReminders: true,
+      budgetAlerts: true,
+      reviewReminders: true,
+    },
+    { reviewReminders: false },
+  );
+
+  const alertRefs = await createAndUpdateOwnedDocument(
+    "alerta",
+    ["users", "alice", "alerts", "alert-1"],
+    {
+      category: "OBJETIVOS",
+      level: "INFO",
+      status: "UNREAD",
+      message: "Recordatorio de prueba",
+      actionUrl: "/planificador?id=goal-1",
+      createdAt: serverTimestamp(),
+      readAt: null,
+    },
+    { status: "READ", readAt: serverTimestamp() },
+  );
+
+  await deleteOwnedDocument("alerta", alertRefs);
+  await deleteOwnedDocument("preferencia de alertas", preferenceRefs);
+  await deleteOwnedDocument("resultado guardado", savedItemRefs);
+  await deleteOwnedDocument("backtest", backtestRefs);
+  await deleteOwnedDocument("proyección", projectionRefs);
+  await deleteOwnedDocument("partida de presupuesto", entryRefs);
+  await deleteOwnedDocument("presupuesto", budgetRefs);
+  await deleteOwnedDocument("meta", goalRefs);
+  await deleteOwnedDocument("movimiento", transactionRefs);
+
+  console.log(`${assertions} verificaciones de aislamiento y CRUD Firestore superadas.`);
 } finally {
   await Promise.all(apps.map((app) => deleteApp(app)));
 }

@@ -10,6 +10,7 @@ import {
   NumberInput,
   PercentageInput,
   CalculatorChart,
+  SavingsInvestmentChoice,
 } from "@/components/calculators";
 import { CurrencyCode } from "@/lib/currency/types";
 import { formatCurrency, formatPercent } from "@/lib/currency/formatter";
@@ -26,6 +27,7 @@ import { SavePlanButton } from "@/components/persistence";
 import { GoalTracking } from "@/components/goals";
 import { persistenceService, type GoalStatus } from "@/lib/persistence";
 import { AIAnalyzeButton } from "@/components/assistant";
+import { annualRateForSavings, resolveInvestmentChoice } from "@/lib/finance/savings/investment-choice";
 import {
   Target,
   Sliders,
@@ -46,7 +48,8 @@ export default function PlanificadorPage() {
   const [currentAmount, setCurrentAmount] = useState<number>(500);
   const [periodicContribution, setPeriodicContribution] = useState<number>(150);
   const [annualInflationRate, setAnnualInflationRate] = useState<number>(4.0);
-  const [expectedAnnualRate, setExpectedAnnualRate] = useState<number>(6.0);
+  const [isInvesting, setIsInvesting] = useState(false);
+  const [expectedAnnualRate, setExpectedAnnualRate] = useState<number>(0);
   const [loadedPlanName, setLoadedPlanName] = useState<string | null>(null);
   const [loadedGoalId, setLoadedGoalId] = useState<string | null>(null);
   const [goalStatus, setGoalStatus] = useState<GoalStatus>("ACTIVO");
@@ -60,7 +63,7 @@ export default function PlanificadorPage() {
     if (!id) {
       const type=new URLSearchParams(window.location.search).get("tipo");
       const template=GOAL_TEMPLATES.find(t=>t.type===type);
-      if(template)Promise.resolve().then(()=>{setSelectedType(template.type);setGoalName(template.defaultName);setTargetMonths(template.defaultMonths);setAnnualInflationRate(template.defaultInflationRate);setExpectedAnnualRate(template.defaultExpectedRate);});
+      if(template)Promise.resolve().then(()=>{setSelectedType(template.type);setGoalName(template.defaultName);setTargetMonths(template.defaultMonths);setAnnualInflationRate(template.defaultInflationRate);setIsInvesting(false);setExpectedAnnualRate(0);});
       return;
     }
     if (!getFirebaseServices().auth.currentUser) { router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`); return; }
@@ -71,7 +74,7 @@ export default function PlanificadorPage() {
       setGoalName(saved.name); setTargetAmount(saved.targetAmount); setCurrency(saved.currency as CurrencyCode);
         setTargetMonths(saved.targetMonths ?? Math.round(saved.deadlineYears * 12)); setCurrentAmount(saved.currentAmount ?? 0);
         setSelectedType((saved.selectedType ?? "GENERAL") as GoalType); setPeriodicContribution(saved.periodicContribution);
-        setAnnualInflationRate(saved.assumedInflation); setExpectedAnnualRate(saved.assumedReturnRate); setLoadedGoalId(saved.id);
+        setAnnualInflationRate(saved.assumedInflation); setIsInvesting(resolveInvestmentChoice(saved.isInvesting,saved.assumedReturnRate)); setExpectedAnnualRate(saved.assumedReturnRate); setLoadedGoalId(saved.id);
       setGoalStatus(saved.status);
       setLoadedPlanName(saved.name); setSavedId(saved.id);
     }).catch(error => { if(active) setLoadError(friendlyError(error)); }).finally(() => { if(active) setLoadingPlan(false); });
@@ -79,8 +82,9 @@ export default function PlanificadorPage() {
   }, [router]);
 
   const handleSaveGoal = async (name: string) => {
+    const appliedAnnualRate = annualRateForSavings(isInvesting, expectedAnnualRate);
     const request = { name, targetAmount, currency, deadlineYears: targetMonths / 12, targetMonths, currentAmount, selectedType,
-      periodicContribution, assumedInflation: annualInflationRate, assumedReturnRate: expectedAnnualRate, status: goalStatus };
+      periodicContribution, assumedInflation: annualInflationRate, assumedReturnRate: appliedAnnualRate, isInvesting, status: goalStatus };
     const saved = savedId ? await persistenceService.updateGoal(savedId, request) : await persistenceService.createGoal(request);
     setSavedId(saved.id); setLoadedPlanName(saved.name); setLoadedGoalId(saved.id);
   };
@@ -91,11 +95,12 @@ export default function PlanificadorPage() {
     useState<number>(0);
   const [whatIfRateDelta, setWhatIfRateDelta] = useState<number>(0);
   const [showScenarios, setShowScenarios] = useState<boolean>(false);
+  const appliedAnnualRate = annualRateForSavings(isInvesting, expectedAnnualRate);
 
   const hasWhatIfModifications =
     whatIfExtraLumpSum !== 0 ||
     whatIfContingencyPercent !== 0 ||
-    whatIfRateDelta !== 0;
+    (isInvesting && whatIfRateDelta !== 0);
 
   const handleResetWhatIf = () => {
     setWhatIfExtraLumpSum(0);
@@ -113,7 +118,7 @@ export default function PlanificadorPage() {
     currentAmount,
     periodicContribution,
     annualInflationRate,
-    expectedAnnualRate,
+    expectedAnnualRate: appliedAnnualRate,
   });
 
   // What-If simulation calculation
@@ -123,7 +128,7 @@ export default function PlanificadorPage() {
   const simulatedCurrentAmount = currentAmount + whatIfExtraLumpSum;
   const simulatedExpectedRate = Math.max(
     0,
-    expectedAnnualRate + whatIfRateDelta,
+    appliedAnnualRate + (isInvesting ? whatIfRateDelta : 0),
   );
 
   const simulatedPlan = calculateGoalPlan({
@@ -150,6 +155,11 @@ export default function PlanificadorPage() {
     currentAmount,
     periodicContribution,
     annualInflationRate,
+    expectedAnnualRate: appliedAnnualRate,
+  }, {
+    conservativeRate: Math.max(0, appliedAnnualRate - 3),
+    baseRate: appliedAnnualRate,
+    optimisticRate: appliedAnnualRate + 3,
   });
 
   const chartSeries = [
@@ -219,10 +229,11 @@ export default function PlanificadorPage() {
       currency={currency}
       onCurrencyChange={setCurrency}
       toolName="planificador de objetivos"
+      inputNotice="Ingresá el costo manual de tu objetivo a precios de hoy y reemplazá los ejemplos con una referencia verificable propia. FinLife no aplica precios de autos, viviendas u otros bienes automáticamente."
       saveAction={loadedGoalId
         ? <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">Meta guardada</span>
-        : <AIAnalyzeButton tool="Planificador de objetivos" origin="/planificador" parameters={{selectedType,currency,targetAmount,targetMonths,currentAmount,periodicContribution,annualInflationRate,expectedAnnualRate}} results={{progressPercentage:plan.progressPercentage,requiredContribution:plan.requiredContribution,projectedFinalBalance:plan.projectedFinalBalance,gap:plan.gap,status:plan.statusLabel}}/>}
-      disclaimer="Este simulador proyecta capital en base a matemática de valor tiempo del dinero. No garantiza rendimientos reales ni constituye asesoramiento de inversión. Las tasas e inflación son supuestos del usuario."
+        : <AIAnalyzeButton tool="Planificador de objetivos" origin="/planificador" parameters={{selectedType,currency,targetAmount,targetMonths,currentAmount,periodicContribution,annualInflationRate,isInvesting,expectedAnnualRate:appliedAnnualRate}} results={{progressPercentage:plan.progressPercentage,requiredContribution:plan.requiredContribution,projectedFinalBalance:plan.projectedFinalBalance,gap:plan.gap,status:plan.statusLabel}}/>}
+      disclaimer={isInvesting ? "El rendimiento es un supuesto editable y no está garantizado. Las referencias disponibles son optativas; la inflación se calcula por separado." : "El plan considera capital inicial y aportes con rendimiento 0%. La inflación del objetivo se calcula por separado."}
       inputs={
         <div className="space-y-6">
           {/* Goal Details Form */}
@@ -237,8 +248,8 @@ export default function PlanificadorPage() {
                 onSave={handleSaveGoal}
                 draftKey="existing-goal"
                 returnPath="/planificador"
-                draft={{selectedType,goalName,targetAmount,currency,targetMonths,currentAmount,periodicContribution,annualInflationRate,expectedAnnualRate}}
-                onRestoreDraft={(value)=>{const p=value as {selectedType:GoalType;goalName:string;targetAmount:number;currency:CurrencyCode;targetMonths:number;currentAmount:number;periodicContribution:number;annualInflationRate:number;expectedAnnualRate:number};setSelectedType(p.selectedType);setGoalName(p.goalName);setTargetAmount(p.targetAmount);setCurrency(p.currency);setTargetMonths(p.targetMonths);setCurrentAmount(p.currentAmount);setPeriodicContribution(p.periodicContribution);setAnnualInflationRate(p.annualInflationRate);setExpectedAnnualRate(p.expectedAnnualRate);}}
+                draft={{selectedType,goalName,targetAmount,currency,targetMonths,currentAmount,periodicContribution,annualInflationRate,isInvesting,expectedAnnualRate:appliedAnnualRate}}
+                onRestoreDraft={(value)=>{const p=value as {selectedType:GoalType;goalName:string;targetAmount:number;currency:CurrencyCode;targetMonths:number;currentAmount:number;periodicContribution:number;annualInflationRate:number;isInvesting?:boolean;expectedAnnualRate:number};setSelectedType(p.selectedType);setGoalName(p.goalName);setTargetAmount(p.targetAmount);setCurrency(p.currency);setTargetMonths(p.targetMonths);setCurrentAmount(p.currentAmount);setPeriodicContribution(p.periodicContribution);setAnnualInflationRate(p.annualInflationRate);setIsInvesting(resolveInvestmentChoice(p.isInvesting,p.expectedAnnualRate));setExpectedAnnualRate(p.expectedAnnualRate);}}
               />
             </div>
 
@@ -342,7 +353,7 @@ export default function PlanificadorPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div className="pt-2">
               <PercentageInput
                 economicCurrency={currency}
             label="Inflación Estimada"
@@ -359,13 +370,26 @@ export default function PlanificadorPage() {
                   reference: getInflationReference(currency),
                 }}
               />
+            </div>
+            <SavingsInvestmentChoice
+              isInvesting={isInvesting}
+              onChange={(value) => {
+                setIsInvesting(value);
+                setShowScenarios(false);
+                setWhatIfRateDelta(0);
+                if (!value) setExpectedAnnualRate(0);
+              }}
+            >
               <PercentageInput
-                label="Rendimiento Esperado"
-                hint="Tasa anual de inversión"
+                economicCurrency={currency}
+                economicIndicator="savings-rate"
+                rateBasis="nominal"
+                label="Rendimiento Anual Esperado"
+                hint="TNA con capitalización mensual"
                 value={expectedAnnualRate}
                 onChange={setExpectedAnnualRate}
                 min={0}
-                max={50}
+                max={100}
                 step={0.5}
                 conceptHelp={{
                   term: "Rendimiento anual esperado",
@@ -374,7 +398,7 @@ export default function PlanificadorPage() {
                   reference: getRateReference(currency),
                 }}
               />
-            </div>
+            </SavingsInvestmentChoice>
           </div>
         </div>
       }
@@ -642,7 +666,7 @@ export default function PlanificadorPage() {
                 </div>
 
                 {/* 3. Variación de Rendimiento de Inversión */}
-                <div className="space-y-1.5">
+                {isInvesting && <div className="space-y-1.5">
                   <div className="flex justify-between items-baseline text-xs font-mono">
                     <div className="flex items-center gap-1.5">
                       <span className="text-dark font-semibold">
@@ -686,7 +710,7 @@ export default function PlanificadorPage() {
                       { value: 4, label: "+4%" },
                     ]}
                   />
-                </div>
+                </div>}
 
                 {/* Live Comparison Card */}
                 <div className="mt-4 p-4 rounded-xs border border-electric-blue/20 bg-electric-blue/5 space-y-3">
@@ -821,7 +845,7 @@ export default function PlanificadorPage() {
           </div>
 
           {/* Scenarios Comparison Section */}
-          <div className="border border-line-subtle bg-white p-5 rounded-xs space-y-3">
+          {isInvesting && <div className="border border-line-subtle bg-white p-5 rounded-xs space-y-3">
             <div className="flex items-center justify-between border-b border-line-subtle pb-2">
               <div className="flex items-center gap-1.5">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-dark">
@@ -897,7 +921,7 @@ export default function PlanificadorPage() {
                 </div>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* Projection Chart */}
           <div className="border border-line-subtle p-6 rounded-xs bg-white space-y-4">
@@ -943,7 +967,7 @@ export default function PlanificadorPage() {
             </p>
             <div className="flex flex-wrap gap-4 pt-1 font-mono text-[10px] text-text-muted border-t border-line-subtle">
               <span>Moneda: {currency}</span>
-              <span>Tasa rendimiento: {formatPercent(expectedAnnualRate)}</span>
+              <span>{isInvesting ? `Tasa rendimiento: ${formatPercent(appliedAnnualRate)}` : "Ahorro sin rendimiento"}</span>
               <span>
                 Inflación estimada: {formatPercent(annualInflationRate)}
               </span>
