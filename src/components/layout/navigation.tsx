@@ -143,7 +143,6 @@ export function Navigation() {
               <div className="nav-dropdown">
                 {[
                   ["/mis-guardados", "Mis guardados"],
-                  ["/historial", "Historial"],
                   ["/cuenta", "Perfil y seguridad"],
                   ["/alertas", "Alertas"],
                   ["/asistente", "Asistente"],

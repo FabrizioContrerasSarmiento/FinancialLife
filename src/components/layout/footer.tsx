@@ -42,7 +42,6 @@ export function Footer() {
               <li><Link href="/presupuesto" className="hover:text-white">Presupuesto</Link></li>
               <li><Link href="/planificadores" className="hover:text-white">Planificadores</Link></li>
               <li><Link href="/proyecciones" className="hover:text-white">Proyecciones y retiro</Link></li>
-              <li><Link href="/historial" className="hover:text-white">Historial</Link></li>
               <li><Link href="/movimientos" className="hover:text-white">Movimientos</Link></li>
               <li><Link href="/login" className="hover:text-white">Iniciar sesión</Link></li>
               <li><Link href="/#manifiesto" className="hover:text-white">La propuesta</Link></li>
