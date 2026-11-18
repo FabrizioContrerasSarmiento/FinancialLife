@@ -238,12 +238,12 @@ export default function PresupuestoPage() {
 
       <main className="flex-1 py-8 sm:py-12 bg-surface-subtle/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <label className="block text-sm font-bold">Período <input type="month" min="1900-01" max="2099-12" value={month} onChange={e=>setMonth(e.target.value)} className="ml-3 border border-line-strong p-2" /></label>
-          <p className="text-xs text-text-muted">Simulación mensual. Solo se guarda al pulsar Guardar. Restaurar carga un ejemplo educativo, no tus movimientos reales.</p>
           {/* Header & Controls */}
           <BudgetHeader
             currency={budget.currency}
             onCurrencyChange={handleCurrencyChange}
+            month={month}
+            onMonthChange={setMonth}
             onReset={() => setResetModalAction("RESET")}
             onClear={() => setResetModalAction("CLEAR")}
           />

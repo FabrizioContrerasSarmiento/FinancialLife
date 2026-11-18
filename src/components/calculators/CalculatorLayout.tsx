@@ -3,7 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, HelpCircle } from "lucide-react";
+import { ArrowLeft, Calculator, HelpCircle, SlidersHorizontal, Target } from "lucide-react";
+import { FinanceHeader } from "@/components/ui/finance-header";
 import { CurrencyCode } from "@/lib/formatting";
 import { CurrencySelector } from "./CurrencySelector";
 import { SavePlanPrompt } from "./SavePlanPrompt";
@@ -44,51 +45,31 @@ export function CalculatorLayout({
   const path=usePathname();
   const planner=path === "/planificador" || ["auto","viaje","jubilacion","fondo-emergencia","objetivo"].some(slug=>path===`/calculadoras/${slug}`);
   return (
-    <div className={`min-h-screen min-w-0 w-full max-w-full overflow-x-clip bg-white ${className}`}>
-      {/* Top Header Bar */}
-      <div className="border-b border-line-subtle bg-surface-subtle/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <Link
-            href={planner ? "/planificadores" : "/calculadoras"}
-            className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-text-muted hover:text-electric-blue transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{planner ? "Todos los planificadores" : "Todas las calculadoras"}</span>
-          </Link>
+    <main className={`min-h-screen min-w-0 w-full max-w-full overflow-x-clip bg-white ${className}`}>
+      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 md:py-12 lg:px-8">
+        <Link
+          href={planner ? "/planificadores" : "/calculadoras"}
+          className="inline-flex items-center gap-2 rounded-lg text-sm font-bold text-electric-blue hover:underline"
+        >
+          <ArrowLeft size={17} aria-hidden="true" />
+          {planner ? "Todos los planificadores" : "Todas las calculadoras"}
+        </Link>
 
+        <FinanceHeader eyebrow={category} title={title} description={description} icon={planner ? Target : Calculator}>
+          <span className="font-mono text-xs uppercase tracking-wide text-text-muted">{modeLabel}</span>
           {showCurrencySelector && <CurrencySelector value={currency} onChange={onCurrencyChange} />}
-        </div>
-      </div>
-
-      {/* Main Container */}
-      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 md:py-12 lg:px-8">
-        {/* Title Area */}
-        <div className="min-w-0 border-b border-line-strong pb-6 mb-8">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-electric-blue">
-              {category}
-            </span>
-            <span className="font-mono text-xs text-text-muted">
-              {`// ${modeLabel}`}
-            </span>
-          </div>
-          <h1 className="break-words font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-dark">
-            {title}
-          </h1>
-          <p className="mt-2 max-w-3xl break-words text-sm leading-relaxed text-text-muted sm:text-base">
-            {description}
-          </p>
-        </div>
+        </FinanceHeader>
 
         {/* Split Editorial Grid */}
-        <div className="grid min-w-0 grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="grid min-w-0 grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Telemetry & Controls */}
           <div className="min-w-0 lg:col-span-5 space-y-6">
-            <div className="min-w-0 border border-line-subtle bg-surface-subtle/30 p-4 sm:p-6 rounded-xs space-y-6">
+            <div className="finance-panel space-y-5 p-4 sm:p-6">
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-3">
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-dark">
+                <h2 className="flex items-center gap-2 text-base font-extrabold text-dark">
+                  <SlidersHorizontal size={18} aria-hidden="true" className="text-electric-blue" />
                   Parámetros de cálculo
-                </span>
+                </h2>
                 <span className="font-mono text-[10px] text-text-muted uppercase">
                   Ajuste en tiempo real
                 </span>
@@ -103,7 +84,7 @@ export function CalculatorLayout({
 
         {/* Save Plan Invitation */}
         {saveAction ? (
-          <aside className="border-y border-line-strong bg-surface-subtle/70 p-6 sm:px-8 my-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <aside className="rounded-2xl border border-line-subtle bg-surface-subtle p-5 sm:px-8 my-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="font-bold text-dark">Guardá esta configuración y su resultado.</h2>
               <p className="mt-1 text-sm text-text-muted">La simulación sigue siendo libre. Solo necesitás una cuenta para conservarla.</p>
@@ -125,6 +106,6 @@ export function CalculatorLayout({
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

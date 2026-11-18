@@ -1,11 +1,42 @@
 "use client";
 
-import React from "react";
-import { ArrowRight, BookOpen, ShieldCheck, Compass } from "lucide-react";
+import Link from "next/link";
 import {
-  INVESTMENT_CATEGORIES,
-  InvestmentCategoryData,
-} from "@/lib/investment/education-data";
+  ArrowUpRight,
+  Bitcoin,
+  BookOpen,
+  ChartCandlestick,
+  ChartNoAxesCombined,
+  Compass,
+  Droplet,
+  Globe,
+  Hourglass,
+  Landmark,
+  Layers,
+  LockKeyhole,
+  Pickaxe,
+  PieChart,
+  ShieldAlert,
+  ShieldCheck,
+  Target,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import { FinanceHeader } from "@/components/ui/finance-header";
+import { INVESTMENT_CATEGORIES } from "@/lib/investment/education-data";
+
+const categoryIcons: Record<string, LucideIcon> = {
+  acciones: ChartCandlestick,
+  indices: ChartNoAxesCombined,
+  etfs: Layers,
+  bonos: Landmark,
+  fondos: PieChart,
+  commodities: Pickaxe,
+  criptomonedas: Bitcoin,
+  cedears: Globe,
+  "plazo-fijo": LockKeyhole,
+  "money-market": Wallet,
+};
 
 export interface InvestmentCategoryListProps {
   onSelectCategory: (categoryId: string) => void;
@@ -15,87 +46,66 @@ export function InvestmentCategoryList({
   onSelectCategory,
 }: InvestmentCategoryListProps) {
   return (
-    <div className="space-y-12">
-      {/* Hero Header */}
-      <div className="space-y-3 pb-6 border-b border-line-subtle">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-electric-blue/10 text-electric-blue font-mono text-xs font-bold uppercase tracking-wider">
-            <Compass className="w-3.5 h-3.5" />
-            Guía Educativa de Instrumentos
-          </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-surface-subtle text-text-muted font-mono text-[11px]">
-            <ShieldCheck className="w-3 h-3 text-emerald-600" />
-            100% Neutral · Sin recomendaciones de compra
-          </span>
-        </div>
+    <div className="space-y-10 sm:space-y-12">
+      <FinanceHeader
+        eyebrow="Guía educativa de instrumentos"
+        title="Explorá las inversiones"
+        description="Conocé cómo funcionan las principales herramientas de inversión, qué ventajas tienen y qué riesgos deberías considerar."
+        icon={BookOpen}
+      >
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-text-secondary">
+          <ShieldCheck size={17} className="shrink-0 text-electric-blue" aria-hidden="true" />
+          100% neutral · Sin recomendaciones de compra
+        </span>
+        <Link href="/mercados" className="group inline-flex items-center gap-1.5 text-sm font-bold text-electric-blue hover:underline">
+          Ir a Mercados y carteras <ArrowUpRight className="finance-arrow" size={16} aria-hidden="true" />
+        </Link>
+      </FinanceHeader>
 
-        <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-dark">
-          EXPLORÁ LAS INVERSIONES
-        </h1>
-
-        <p className="text-base sm:text-lg text-text-muted max-w-3xl leading-relaxed">
-          Conocé cómo funcionan las principales herramientas de inversión, qué
-          ventajas tienen y qué riesgos deberías considerar.
-        </p>
-      </div>
-
-      {/* Main Choice Section: ¿QUÉ QUERÉS CONOCER? */}
-      <div className="space-y-6">
-        <div>
-          <h2 className="font-heading text-xl sm:text-2xl font-bold text-dark tracking-tight">
-            ¿QUÉ QUERÉS CONOCER?
-          </h2>
-          <p className="text-sm text-text-muted mt-1">
+      <section className="space-y-5" aria-labelledby="investment-categories-title">
+        <div className="space-y-2">
+          <h2 id="investment-categories-title" className="finance-section-title">¿Qué querés conocer?</h2>
+          <p className="max-w-3xl text-sm leading-relaxed text-text-secondary">
             Elegí una categoría para explorar su funcionamiento, observar su
             gráfico oficial en tiempo real o su mecánica operativa, y conocer para quién es adecuada.
           </p>
         </div>
 
-        {/* Editorial Clean Grid of 10 Categories */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {INVESTMENT_CATEGORIES.map((cat: InvestmentCategoryData, index) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => onSelectCategory(cat.id)}
-              className="text-left bg-white border border-line-subtle hover:border-electric-blue/70 p-5 rounded-xs transition-all duration-150 hover:shadow-xs group flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-electric-blue/40"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-text-muted group-hover:text-electric-blue transition-colors">
-                    {index < 9 ? `0${index + 1}` : `${index + 1}`} {"//"} {cat.tag}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {INVESTMENT_CATEGORIES.map((category) => {
+            const Icon = categoryIcons[category.id] ?? Compass;
+            return (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => onSelectCategory(category.id)}
+                className="finance-panel finance-choice group flex cursor-pointer flex-col gap-4 p-5 text-left sm:p-6"
+              >
+                <span className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="finance-icon"><Icon size={21} strokeWidth={1.7} aria-hidden="true" /></span>
+                  <span className="rounded-md bg-surface-subtle px-2 py-1 font-mono text-xs text-text-secondary">
+                    {category.example.symbol}
                   </span>
-                  <span className="font-mono text-[11px] bg-surface-subtle px-2 py-0.5 rounded-xs text-text-muted font-medium">
-                    {cat.example.symbol}
+                </span>
+                <span className="grow">
+                  <span className="block font-mono text-[11px] uppercase tracking-wider text-text-muted">{category.tag}</span>
+                  <span className="mt-1 block text-xl font-extrabold tracking-tight text-dark group-hover:text-electric-blue">{category.title}</span>
+                  <span className="mt-2 block text-sm leading-relaxed text-text-secondary">{category.shortDescription}</span>
+                </span>
+                <span className="flex items-end justify-between gap-3 border-t border-line-subtle pt-3">
+                  <span className="text-xs leading-relaxed text-text-secondary">{category.example.name}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-electric-blue">
+                    Explorar <ArrowUpRight className="finance-arrow" size={16} aria-hidden="true" />
                   </span>
-                </div>
-
-                <div>
-                  <h3 className="font-heading text-xl font-bold text-dark group-hover:text-electric-blue transition-colors flex items-center gap-2">
-                    {cat.title}
-                  </h3>
-                  <p className="text-sm text-text-muted mt-1 leading-snug">
-                    {cat.shortDescription}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-5 mt-4 border-t border-line-subtle/60 flex items-center justify-between text-xs font-semibold text-electric-blue group-hover:translate-x-0.5 transition-transform">
-                <span className="font-mono truncate max-w-[180px]">
-                  {cat.example.name}
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono shrink-0">
-                  Explorar
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </section>
 
       {/* Conexión con FinLife: Plazo, Liquidez, Riesgo y Objetivo */}
-      <div className="pt-8 border-t border-line-subtle space-y-6">
+      <div className="rounded-2xl border border-line-subtle bg-surface-subtle p-5 sm:p-8 space-y-6">
         <div className="space-y-2 max-w-3xl">
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-hot-orange">
             Planificación Integrada // FinLife
@@ -112,7 +122,8 @@ export function InvestmentCategoryList({
         {/* 4 Factores esenciales en composición tipográfica limpia */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-2">
           <div className="space-y-1.5 border-l-2 border-electric-blue pl-3">
-            <span className="font-mono text-xs font-bold text-electric-blue uppercase">01. Plazo</span>
+            <span className="finance-icon mb-2"><Hourglass size={19} aria-hidden="true" /></span>
+            <span className="font-mono text-xs font-bold text-electric-blue uppercase">Plazo</span>
             <h4 className="font-heading text-sm font-bold text-dark">¿Cuándo vas a usarlo?</h4>
             <p className="text-xs text-text-muted leading-relaxed">
               El tiempo disponible determina tu capacidad para sobrellevar caídas temporales de precio sin verte forzado a vender a pérdida.
@@ -120,7 +131,8 @@ export function InvestmentCategoryList({
           </div>
 
           <div className="space-y-1.5 border-l-2 border-electric-blue pl-3">
-            <span className="font-mono text-xs font-bold text-electric-blue uppercase">02. Liquidez</span>
+            <span className="finance-icon mb-2"><Droplet size={19} aria-hidden="true" /></span>
+            <span className="font-mono text-xs font-bold text-electric-blue uppercase">Liquidez</span>
             <h4 className="font-heading text-sm font-bold text-dark">¿Con qué rapidez podés salir?</h4>
             <p className="text-xs text-text-muted leading-relaxed">
               La inmediatez con la que podés convertir tu instrumento en dinero disponible sin sufrir descuentos extraordinarios o penalizaciones.
@@ -128,7 +140,8 @@ export function InvestmentCategoryList({
           </div>
 
           <div className="space-y-1.5 border-l-2 border-electric-blue pl-3">
-            <span className="font-mono text-xs font-bold text-electric-blue uppercase">03. Riesgo</span>
+            <span className="finance-icon mb-2"><ShieldAlert size={19} aria-hidden="true" /></span>
+            <span className="font-mono text-xs font-bold text-electric-blue uppercase">Riesgo</span>
             <h4 className="font-heading text-sm font-bold text-dark">¿Qué podés tolerar?</h4>
             <p className="text-xs text-text-muted leading-relaxed">
               La probabilidad de variación de precio, inflación o solvencia del emisor, y tu tranquilidad personal ante esas oscilaciones.
@@ -136,7 +149,8 @@ export function InvestmentCategoryList({
           </div>
 
           <div className="space-y-1.5 border-l-2 border-hot-orange pl-3">
-            <span className="font-mono text-xs font-bold text-hot-orange uppercase">04. Objetivo</span>
+            <span className="finance-icon mb-2"><Target size={19} aria-hidden="true" /></span>
+            <span className="font-mono text-xs font-bold text-electric-blue uppercase">Objetivo</span>
             <h4 className="font-heading text-sm font-bold text-dark">¿Cuál es el destino?</h4>
             <p className="text-xs text-text-muted leading-relaxed">
               La meta concreta (reserva para imprevistos, compras planificadas o jubilación) define qué tipo de herramienta tiene sentido emplear.
@@ -162,7 +176,7 @@ export function InvestmentCategoryList({
       </div>
 
       {/* Educational Clarification / Platform Intent */}
-      <div className="p-5 bg-surface-subtle/60 border border-line-subtle rounded-xs space-y-2">
+      <div className="finance-panel p-5 space-y-2">
         <div className="flex items-center gap-2 text-dark font-heading font-bold text-sm">
           <BookOpen className="w-4 h-4 text-electric-blue" />
           <span>Propósito pedagógico de FinLife</span>

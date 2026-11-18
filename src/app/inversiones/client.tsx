@@ -1,73 +1,58 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
-  InvestmentCategoryList,
   InvestmentCategoryDetail,
+  InvestmentCategoryList,
 } from "@/components/investment";
 import { getInvestmentCategory } from "@/lib/investment/education-data";
 
-export default function InversionesPage() {
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
-    null,
-  );
+function scrollToTop() {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+}
 
-  // Sync with URL hash on client mount & handle hash changes
+export default function InversionesPage() {
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+
   useEffect(() => {
-    const readHash = () => {
-      const hash = window.location.hash.replace("#", "").toLowerCase();
-      if (hash) {
-        const found = getInvestmentCategory(hash);
-        if (found) {
-          setSelectedCategoryId(found.id);
-          return;
-        }
-      }
-      setSelectedCategoryId(null);
-    };
+    function readHash() {
+      const hash = window.location.hash.slice(1).toLowerCase();
+      setSelectedCategoryId(getInvestmentCategory(hash)?.id ?? null);
+    }
 
     readHash();
     window.addEventListener("hashchange", readHash);
     return () => window.removeEventListener("hashchange", readHash);
   }, []);
 
-  const handleSelectCategory = (categoryId: string) => {
+  function handleSelectCategory(categoryId: string) {
     setSelectedCategoryId(categoryId);
     window.location.hash = categoryId;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+    scrollToTop();
+  }
 
-  const handleBack = () => {
+  function handleBack() {
     setSelectedCategoryId(null);
     if (window.location.hash) {
       window.history.pushState(null, "", window.location.pathname);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+    scrollToTop();
+  }
 
-  const selectedCategory = selectedCategoryId
-    ? getInvestmentCategory(selectedCategoryId)
-    : null;
+  const selectedCategory = selectedCategoryId ? getInvestmentCategory(selectedCategoryId) : null;
 
   return (
-    <div className="min-h-screen bg-white text-dark flex flex-col font-sans selection:bg-electric-blue selection:text-white">
-
-
-      <main className="flex-1 py-8 sm:py-12 bg-surface-subtle/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {selectedCategory ? (
-            <InvestmentCategoryDetail
-              category={selectedCategory}
-              onBack={handleBack}
-              onSelectCategory={handleSelectCategory}
-            />
-          ) : (
-            <InvestmentCategoryList onSelectCategory={handleSelectCategory} />
-          )}
-        </div>
-      </main>
-
-
-    </div>
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      {selectedCategory ? (
+        <InvestmentCategoryDetail
+          category={selectedCategory}
+          onBack={handleBack}
+          onSelectCategory={handleSelectCategory}
+        />
+      ) : (
+        <InvestmentCategoryList onSelectCategory={handleSelectCategory} />
+      )}
+    </main>
   );
 }

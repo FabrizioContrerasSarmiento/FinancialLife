@@ -113,7 +113,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
     <div className="space-y-8">
       {selectedAsset.currency !== currency && <p role="status" className="notice-error">Elegí la moneda del activo ({selectedAsset.currency}) para simular. No se convierten cotizaciones.</p>}
       {/* 1. Asset Selection & Catalog Search Bar */}
-      <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+      <div className="finance-panel p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line-subtle pb-3">
           <div>
             <h2 className="text-base font-bold text-dark flex items-center gap-2">
@@ -178,7 +178,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
       </div>
 
       {/* 2. Asset Detail Header & TradingView Chart Visualization */}
-      <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-5">
+      <div className="finance-panel p-4 sm:p-5 space-y-5">
         {/* Asset Header: Ticker, Name, Market/Exchange, Currency */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line-subtle pb-4">
           <div className="space-y-1">
@@ -233,7 +233,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
       </div>
 
       {/* 3. ¿Qué querés hacer? (Action Bar) */}
-      <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-3">
+      <div className="finance-panel p-4 sm:p-5 space-y-3">
         <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark flex items-center gap-2">
           <Compass className="w-4 h-4 text-electric-blue" />
           ¿Qué querés hacer?
@@ -312,7 +312,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
 
       {/* 4. Métricas de FinLife */}
       {!hasHistoricalData ? (
-        <div className="bg-white border border-line-subtle rounded-xs p-6 text-center space-y-4 shadow-xs">
+        <div className="finance-panel p-6 text-center space-y-4">
           <div className="w-10 h-10 rounded-full bg-surface-subtle text-text-muted flex items-center justify-center mx-auto border border-line-subtle">
             <Database className="w-5 h-5 text-text-secondary" />
           </div>
@@ -348,7 +348,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
         <div id="simulacion-section" className="space-y-8">
           <div className="flex justify-end"><UniversalSaveButton toolId="asset-exploration" toolLabel="Simulación de activo" category="INVESTMENT" route="/mercados" currency={currency} defaultName={`Simulación ${selectedAsset.ticker}`} resultSummary={`Valor final: ${formatCurrency(simulation.performance.finalValue,currency,{decimals:0})} · Retorno: ${formatPercent(simulation.performance.cumulativeReturnPercent)}`} parameters={{currency,selectedAssetId,initialCapital,monthlyContribution,periodYears,mode:"EXPLORE_ASSET"}} result={{...simulation}} onRestore={(p)=>{onCurrencyChange?.(p.currency as CurrencyCode);setSelectedAssetId(String(p.selectedAssetId));setInitialCapital(Number(p.initialCapital));setMonthlyContribution(Number(p.monthlyContribution));setPeriodYears(Number(p.periodYears));}} /></div>
           {/* 2. Simulation Parameters */}
-          <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-6">
+          <div className="finance-panel p-4 sm:p-5 space-y-6">
             <div className="flex items-center justify-between border-b border-line-subtle pb-3">
               <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark flex items-center gap-1.5">
                 <DollarSign className="w-4 h-4 text-electric-blue" />
@@ -447,7 +447,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
           {/* 3. Core Metrics Cards (Telemetry) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
             {/* Total Invested */}
-            <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">
+            <div className="finance-panel p-4">
               <div className="text-[11px] font-mono text-text-muted uppercase tracking-wider">
                 Total Invertido
               </div>
@@ -460,7 +460,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
             </div>
 
             {/* Final Value */}
-            <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">
+            <div className="finance-panel p-4">
               <div className="text-[11px] font-mono text-text-muted uppercase tracking-wider flex items-center justify-between">
                 <span>Valor Final</span>
                 <span className="font-bold text-electric-blue font-mono text-xs">
@@ -488,7 +488,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
             </div>
 
             {/* Max Drawdown */}
-            <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">
+            <div className="finance-panel p-4">
               <div className="text-[11px] font-mono text-text-muted uppercase tracking-wider flex items-center justify-between">
                 <span>Máxima Caída</span>
                 <ConceptHelp
@@ -505,7 +505,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
             </div>
 
             {/* Recovery & Volatility */}
-            <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">
+            <div className="finance-panel p-4">
               <div className="text-[11px] font-mono text-text-muted uppercase tracking-wider flex items-center justify-between">
                 <span>Recuperación / Riesgo</span>
                 <ConceptHelp
@@ -528,7 +528,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
           </div>
 
           {/* 4. Evolution Chart */}
-          <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+          <div className="finance-panel p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line-subtle pb-3">
               <div>
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark flex items-center gap-1.5">
@@ -649,7 +649,7 @@ export function ExploreAssetView({ currency, onCurrencyChange, onNavigateMode }:
           </div>
 
           {/* 5. Drawdown Timeline Chart */}
-          <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+          <div className="finance-panel p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-line-subtle pb-3">
               <div>
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark flex items-center gap-1.5">

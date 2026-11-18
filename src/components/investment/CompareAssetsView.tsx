@@ -121,7 +121,7 @@ export function CompareAssetsView({ currency, onCurrencyChange }: CompareAssetsV
   return (
     <div className="space-y-8">
       {/* 1. Asset Selection & Filters */}
-      <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+      <div className="finance-panel p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line-subtle pb-3">
           <div>
             <h2 className="text-base font-bold text-dark flex items-center gap-2">
@@ -242,7 +242,7 @@ export function CompareAssetsView({ currency, onCurrencyChange }: CompareAssetsV
       {comparisonResult.items.length === 0 && <p role="status" className="notice-error">No hay series mensuales completas y coincidentes en la moneda seleccionada. No se sustituyen ni interpolan precios.</p>}
       {comparisonResult.items.length > 0 && <div className="flex justify-end"><UniversalSaveButton toolId="asset-comparison" toolLabel="Comparación de activos" category="INVESTMENT" route="/mercados" currency={currency} defaultName="Comparación de activos" resultSummary={`${comparisonResult.items.length} activos · ${periodYears} años · Capital ${formatCurrency(initialCapital,currency,{decimals:0})}`} parameters={{currency,selectedIds,initialCapital,periodYears,mode:"COMPARE_ASSETS"}} result={{...comparisonResult}} onRestore={(p)=>{onCurrencyChange?.(p.currency as CurrencyCode);setSelectedIds(p.selectedIds as string[]);setInitialCapital(Number(p.initialCapital));setPeriodYears(Number(p.periodYears));}} /></div>}
       {/* 2. Comparative Normalized Chart */}
-      <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+      <div className="finance-panel p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line-subtle pb-3">
           <div>
             <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark flex items-center gap-1.5">
@@ -342,7 +342,7 @@ export function CompareAssetsView({ currency, onCurrencyChange }: CompareAssetsV
       </div>
 
       {/* 3. Strict Neutrality Comparative Table */}
-      <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+      <div className="finance-panel p-4 sm:p-5 space-y-4">
         <div className="border-b border-line-subtle pb-3">
           <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark flex items-center gap-1.5">
             <Scale className="w-4 h-4 text-electric-blue" />

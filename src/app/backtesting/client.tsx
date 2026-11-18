@@ -166,9 +166,9 @@ function BacktestWorkspace() {
           </div>
 
           {loadError && <p role="alert" className="notice-error">{loadError}</p>}
-          <div className="border-l-2 border-hot-orange bg-orange-50 p-4 text-sm space-y-3">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 leading-relaxed space-y-3">
             <p>No hay un proveedor de históricos verificados configurado. Podés activar explícitamente los ejemplos de la referencia; no representan un backtest validado de mercado.</p>
-            <label className="flex gap-2 items-center"><input type="checkbox" checked={demoEnabled} onChange={event => {setDemoEnabled(event.target.checked);setResult(null);setIsLoading(event.target.checked);setErrorMessage(null);}} /> Usar series de demostración del original (2020–2025)</label>
+            <label className="flex gap-2 items-center font-bold"><input type="checkbox" className="size-4 shrink-0 accent-electric-blue" checked={demoEnabled} onChange={event => {setDemoEnabled(event.target.checked);setResult(null);setIsLoading(event.target.checked);setErrorMessage(null);}} /> Usar series de demostración del original (2020–2025)</label>
             <p>Sin comisiones, impuestos, slippage ni dividendos separados. Las métricas se calculan sobre el saldo con aportes y no equivalen a una TIR. La comparación con todo el capital al inicio presupone que ese capital estaba disponible entonces. Rendimientos pasados no garantizan resultados futuros.</p>
           </div>
           {/* Configuration Panel */}
@@ -198,7 +198,7 @@ function BacktestWorkspace() {
 
           {/* Results Sections */}
           {demoEnabled && !isLoading && !errorMessage && result && (
-            <div className="space-y-8 animate-in fade-in duration-200">
+            <div className="space-y-8 finance-enter">
               {/* Warning if data does not cover full period */}
               {result.warningNotice && (
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xs text-xs text-amber-800 flex items-center gap-2">

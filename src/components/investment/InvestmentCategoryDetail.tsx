@@ -14,11 +14,13 @@ import {
   Globe,
   Clock,
   Compass,
+  BookOpen,
 } from "lucide-react";
 import {
   InvestmentCategoryData,
   INVESTMENT_CATEGORIES,
 } from "@/lib/investment/education-data";
+import { FinanceHeader } from "@/components/ui/finance-header";
 import { TradingViewChart } from "./TradingViewChart";
 
 export interface InvestmentCategoryDetailProps {
@@ -47,9 +49,9 @@ export function InvestmentCategoryDetail({
   const totalCount = String(INVESTMENT_CATEGORIES.length).padStart(2, "0");
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-200">
+    <div className="min-w-0 space-y-8 sm:space-y-10">
       {/* Top Navigation Bar: Back Button & Category Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-line-subtle">
+      <div className="flex min-w-0 flex-col gap-4">
         <button
           type="button"
           onClick={onBack}
@@ -60,7 +62,7 @@ export function InvestmentCategoryDetail({
         </button>
 
         {/* Category Switcher Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none max-w-full">
+        <div className="flex flex-wrap items-center gap-1.5">
           {INVESTMENT_CATEGORIES.map((cat) => {
             const isActive = cat.id === category.id;
             return (
@@ -68,7 +70,8 @@ export function InvestmentCategoryDetail({
                 key={cat.id}
                 type="button"
                 onClick={() => onSelectCategory(cat.id)}
-                className={`px-3 py-1 text-xs font-mono rounded-xs transition-all whitespace-nowrap ${
+                aria-pressed={isActive}
+                className={`min-h-9 cursor-pointer px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                   isActive
                     ? "bg-dark text-white font-bold"
                     : "bg-surface-subtle text-text-muted hover:text-dark hover:bg-line-subtle/50"
@@ -83,23 +86,14 @@ export function InvestmentCategoryDetail({
 
       {/* 1. Header & ¿Qué son? */}
       <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-electric-blue bg-electric-blue/10 px-2.5 py-0.5 rounded-xs">
-            {category.tag}
-          </span>
-          <span className="font-mono text-xs text-text-muted">
-            Categoría {formattedIndex} de {totalCount}
-          </span>
-        </div>
-
-        <div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-dark tracking-tight">
-            {category.title}
-          </h1>
-          <p className="text-base sm:text-lg text-text-muted mt-1 font-medium">
-            {category.shortDescription}
-          </p>
-        </div>
+        <FinanceHeader
+          eyebrow={category.tag}
+          title={category.title}
+          description={category.shortDescription}
+          icon={BookOpen}
+        >
+          <span className="font-mono text-xs text-text-muted">Categoría {formattedIndex} de {totalCount}</span>
+        </FinanceHeader>
 
         {/* Contexto Regional (Argentina / LATAM) si aplica */}
         {category.regionalContext && (
@@ -126,7 +120,7 @@ export function InvestmentCategoryDetail({
       </div>
 
       {/* 2 & 3. Representative Example & Official TradingView Chart / Non-bursatile Visual */}
-      <div className="space-y-4 bg-white p-5 sm:p-6 border border-line-subtle rounded-xs">
+      <div className="space-y-4 finance-panel p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line-subtle">
           <div>
             <div className="flex items-center gap-2">
@@ -157,7 +151,7 @@ export function InvestmentCategoryDetail({
         {/* Chart or Educational Timeline */}
         {category.example.tradingViewSymbol ? (
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-text-muted font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-text-muted font-mono">
               <span>3. Gráfico oficial en tiempo real</span>
               <span>Tecnología provista por TradingView</span>
             </div>
@@ -176,12 +170,12 @@ export function InvestmentCategoryDetail({
           </div>
         ) : (
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-text-muted font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-text-muted font-mono">
               <span>3. Dinámica temporal y operativa</span>
               <span>Instrumento contractual no cotizante en bolsa</span>
             </div>
 
-            <div className="border border-line-subtle rounded-xs p-8 bg-surface-subtle/40 text-center flex flex-col items-center justify-center gap-4">
+            <div className="border border-line-subtle rounded-xl p-4 sm:p-8 bg-surface-subtle/40 text-center flex flex-col items-center justify-center gap-4">
               <div className="w-12 h-12 rounded-full bg-blue-50 text-electric-blue flex items-center justify-center border border-blue-200">
                 <Clock className="w-6 h-6" />
               </div>
@@ -196,7 +190,7 @@ export function InvestmentCategoryDetail({
               </div>
 
               {/* Sequential Progression */}
-              <div className="w-full max-w-lg mt-2 pt-4 border-t border-line-subtle grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="w-full max-w-lg mt-2 pt-4 border-t border-line-subtle grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
                 <div className="p-3 bg-white border border-line-subtle rounded-xs space-y-0.5">
                   <span className="font-mono text-[10px] text-text-muted uppercase block">Día 0</span>
                   <span className="font-semibold text-dark block">Depósito</span>
@@ -245,7 +239,7 @@ export function InvestmentCategoryDetail({
       {/* 5 & 6. Lo Bueno vs. Lo Malo */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Lo Bueno */}
-        <div className="bg-white p-6 border border-line-subtle rounded-xs space-y-4">
+        <div className="finance-panel p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-line-subtle">
             <div className="w-6 h-6 rounded-xs bg-emerald-100 flex items-center justify-center text-emerald-700">
               <CheckCircle2 className="w-4 h-4" />
@@ -266,7 +260,7 @@ export function InvestmentCategoryDetail({
         </div>
 
         {/* Lo Malo */}
-        <div className="bg-white p-6 border border-line-subtle rounded-xs space-y-4">
+        <div className="finance-panel p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-line-subtle">
             <div className="w-6 h-6 rounded-xs bg-rose-100 flex items-center justify-center text-rose-700">
               <XCircle className="w-4 h-4" />
@@ -288,7 +282,7 @@ export function InvestmentCategoryDetail({
       </div>
 
       {/* 7. ¿Qué riesgos tiene? */}
-      <div className="p-6 bg-white border border-line-subtle rounded-xs space-y-3">
+      <div className="finance-panel p-5 sm:p-6 space-y-3">
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded-xs bg-amber-100 flex items-center justify-center text-amber-700">
             <AlertTriangle className="w-4 h-4" />
@@ -306,7 +300,7 @@ export function InvestmentCategoryDetail({
       {/* 8 & 9. ¿Para quién puede tener sentido? vs. ¿Para quién puede NO ser adecuado? */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Para quién puede tener sentido */}
-        <div className="bg-white p-6 border border-line-subtle rounded-xs space-y-3">
+        <div className="finance-panel p-5 sm:p-6 space-y-3">
           <div className="flex items-center gap-2 pb-3 border-b border-line-subtle">
             <div className="w-6 h-6 rounded-xs bg-blue-100 flex items-center justify-center text-electric-blue">
               <UserCheck className="w-4 h-4" />
@@ -329,7 +323,7 @@ export function InvestmentCategoryDetail({
         </div>
 
         {/* Para quién puede NO ser adecuado */}
-        <div className="bg-white p-6 border border-line-subtle rounded-xs space-y-3">
+        <div className="finance-panel p-5 sm:p-6 space-y-3">
           <div className="flex items-center gap-2 pb-3 border-b border-line-subtle">
             <div className="w-6 h-6 rounded-xs bg-amber-100 flex items-center justify-center text-amber-700">
               <UserX className="w-4 h-4" />

@@ -202,7 +202,7 @@ export function PortfolioSimulatorView({ currency, onCurrencyChange }: Portfolio
   return (
     <div className="space-y-8">
       {/* 1. Presets & Intro */}
-      <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+      <div className="finance-panel p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line-subtle pb-3">
           <div>
             <h2 className="text-base font-bold text-dark flex items-center gap-2">
@@ -245,7 +245,7 @@ export function PortfolioSimulatorView({ currency, onCurrencyChange }: Portfolio
       </div>
 
       {/* 2. Position Weights & Validation */}
-      <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-5">
+      <div className="finance-panel p-4 sm:p-5 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line-subtle pb-3">
           <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark flex items-center gap-1.5">
             <PieIcon className="w-4 h-4 text-electric-blue" />
@@ -447,7 +447,7 @@ export function PortfolioSimulatorView({ currency, onCurrencyChange }: Portfolio
           <div className="flex justify-end"><UniversalSaveButton toolId="portfolio-simulator" toolLabel="Cartera de inversión" category="INVESTMENT" route="/mercados" currency={currency} defaultName="Cartera simulada" resultSummary={`Valor final: ${formatCurrency(simulation.finalValue,currency,{decimals:0})} · Retorno: ${formatPercent(simulation.performance.cumulativeReturnPercent)}`} parameters={{currency,positions,initialCapital,monthlyContribution,mode:"SIMULATE_PORTFOLIO"}} result={{...simulation}} onRestore={(p)=>{onCurrencyChange?.(p.currency as CurrencyCode);setPositions(p.positions as PortfolioPosition[]);setInitialCapital(Number(p.initialCapital));setMonthlyContribution(Number(p.monthlyContribution));}} /></div>
           {/* Telemetry KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-            <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">
+            <div className="finance-panel p-4">
               <div className="text-[11px] font-mono text-text-muted uppercase tracking-wider">
                 Total Invertido
               </div>
@@ -459,7 +459,7 @@ export function PortfolioSimulatorView({ currency, onCurrencyChange }: Portfolio
               </div>
             </div>
 
-            <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">
+            <div className="finance-panel p-4">
               <div className="text-[11px] font-mono text-text-muted uppercase tracking-wider flex items-center justify-between">
                 <span>Valor Final Cartera</span>
                 <span className="font-bold text-electric-blue font-mono text-xs">
@@ -486,7 +486,7 @@ export function PortfolioSimulatorView({ currency, onCurrencyChange }: Portfolio
               </div>
             </div>
 
-            <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">
+            <div className="finance-panel p-4">
               <div className="text-[11px] font-mono text-text-muted uppercase tracking-wider flex items-center justify-between">
                 <span>Máxima Caída Cartera</span>
                 <ConceptHelp
@@ -502,7 +502,7 @@ export function PortfolioSimulatorView({ currency, onCurrencyChange }: Portfolio
               </div>
             </div>
 
-            <div className="bg-white border border-line-subtle rounded-xs p-4 shadow-xs">
+            <div className="finance-panel p-4">
               <div className="text-[11px] font-mono text-text-muted uppercase tracking-wider flex items-center justify-between">
                 <span>Riesgo Combinado</span>
                 <ConceptHelp
@@ -534,7 +534,7 @@ export function PortfolioSimulatorView({ currency, onCurrencyChange }: Portfolio
           </div>
 
           {/* Portfolio Evolution Chart */}
-          <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+          <div className="finance-panel p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line-subtle pb-3">
               <div>
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark flex items-center gap-1.5">
@@ -633,7 +633,7 @@ export function PortfolioSimulatorView({ currency, onCurrencyChange }: Portfolio
           </div>
 
           {/* Asset Breakdown Table */}
-          <div className="bg-white border border-line-subtle rounded-xs p-5 shadow-xs space-y-4">
+          <div className="finance-panel p-4 sm:p-5 space-y-4">
             <div className="border-b border-line-subtle pb-3">
               <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-dark">
                 Composición Final por Activo

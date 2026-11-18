@@ -60,7 +60,7 @@ export function BacktestingConfig({
   );
 
   return (
-    <div className="bg-white border border-line-subtle rounded-xs p-6 space-y-6">
+    <div className="finance-panel p-4 sm:p-6 space-y-6">
       {/* 1. Selección de Estrategia */}
       <div className="space-y-2">
         <label className="font-heading text-sm font-bold text-dark flex items-center gap-1.5">
@@ -71,7 +71,8 @@ export function BacktestingConfig({
           <button
             type="button"
             onClick={() => onChange({ strategy: "PERIODIC_CONTRIBUTION" })}
-            className={`p-3.5 text-left rounded-xs border transition-all text-xs font-mono flex flex-col justify-between ${
+            aria-pressed={config.strategy === "PERIODIC_CONTRIBUTION"}
+            className={`p-3.5 text-left rounded-xl border transition-colors cursor-pointer text-xs font-mono flex flex-col justify-between ${
               config.strategy === "PERIODIC_CONTRIBUTION"
                 ? "border-electric-blue bg-electric-blue/5 text-dark font-bold shadow-xs"
                 : "border-line-subtle hover:border-line-strong text-text-muted hover:text-dark bg-white"
@@ -94,7 +95,8 @@ export function BacktestingConfig({
           <button
             type="button"
             onClick={() => onChange({ strategy: "INITIAL_CAPITAL" })}
-            className={`p-3.5 text-left rounded-xs border transition-all text-xs font-mono flex flex-col justify-between ${
+            aria-pressed={config.strategy === "INITIAL_CAPITAL"}
+            className={`p-3.5 text-left rounded-xl border transition-colors cursor-pointer text-xs font-mono flex flex-col justify-between ${
               config.strategy === "INITIAL_CAPITAL"
                 ? "border-electric-blue bg-electric-blue/5 text-dark font-bold shadow-xs"
                 : "border-line-subtle hover:border-line-strong text-text-muted hover:text-dark bg-white"
@@ -116,7 +118,8 @@ export function BacktestingConfig({
           <button
             type="button"
             onClick={() => onChange({ strategy: "DIVERSIFIED_PORTFOLIO" })}
-            className={`p-3.5 text-left rounded-xs border transition-all text-xs font-mono flex flex-col justify-between ${
+            aria-pressed={config.strategy === "DIVERSIFIED_PORTFOLIO"}
+            className={`p-3.5 text-left rounded-xl border transition-colors cursor-pointer text-xs font-mono flex flex-col justify-between ${
               config.strategy === "DIVERSIFIED_PORTFOLIO"
                 ? "border-electric-blue bg-electric-blue/5 text-dark font-bold shadow-xs"
                 : "border-line-subtle hover:border-line-strong text-text-muted hover:text-dark bg-white"
@@ -139,7 +142,8 @@ export function BacktestingConfig({
           <button
             type="button"
             onClick={() => onChange({ strategy: "COMPARE_STRATEGIES" })}
-            className={`p-3.5 text-left rounded-xs border transition-all text-xs font-mono flex flex-col justify-between ${
+            aria-pressed={config.strategy === "COMPARE_STRATEGIES"}
+            className={`p-3.5 text-left rounded-xl border transition-colors cursor-pointer text-xs font-mono flex flex-col justify-between ${
               config.strategy === "COMPARE_STRATEGIES"
                 ? "border-hot-orange bg-hot-orange/5 text-dark font-bold shadow-xs"
                 : "border-line-subtle hover:border-line-strong text-text-muted hover:text-dark bg-white"
