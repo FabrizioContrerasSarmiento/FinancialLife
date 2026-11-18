@@ -1,0 +1,346 @@
+.home-shell {
+  width: min(1216px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.home-hero {
+  background: var(--color-surface-subtle);
+  border-bottom: 1px solid var(--color-line-subtle);
+}
+
+.home-hero-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.04fr;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  padding-block: clamp(36px, 5vw, 76px);
+}
+
+.home-hero-copy {
+  min-width: 0;
+}
+
+.home-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-electric-blue);
+  font: 400 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.home-eyebrow::before {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--color-hot-orange);
+  content: "";
+}
+
+.home-title {
+  margin-block: 20px 24px;
+  color: var(--color-dark);
+  font-size: clamp(3.5rem, 7.2vw, 7rem);
+  font-weight: 800;
+  font-kerning: none;
+  letter-spacing: -0.065em;
+  line-height: 0.99;
+  word-spacing: 0.04em;
+}
+
+.home-title-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.09em 0.1em 0.13em 0;
+  margin: -0.09em -0.1em -0.13em 0;
+}
+
+.home-blue {
+  color: var(--color-electric-blue);
+}
+
+.home-intro {
+  max-width: 36ch;
+  color: var(--color-text-secondary);
+  font-size: clamp(1rem, 1.6vw, 1.22rem);
+  line-height: 1.55;
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 24px;
+  margin-top: 28px;
+}
+
+.home-primary,
+.home-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.home-primary {
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: var(--color-hot-orange);
+  color: var(--color-dark);
+  transition: background-color 180ms ease;
+}
+
+.home-primary:hover {
+  background: #ff8533;
+}
+
+.home-jump {
+  color: var(--color-electric-blue);
+}
+
+.home-jump:hover {
+  text-decoration: underline;
+}
+
+.home-primary svg,
+.home-jump svg,
+.home-tool-arrow {
+  flex: none;
+  transition: transform 180ms ease;
+}
+
+.home-primary:hover svg,
+.home-tool:hover .home-tool-arrow {
+  transform: translate(2px, -2px);
+}
+
+.home-jump:hover svg {
+  transform: translateY(3px);
+}
+
+.home-visual {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 16px;
+}
+
+.home-hero-visual {
+  aspect-ratio: 1.12;
+  background: var(--color-electric-blue);
+}
+
+.home-hero-image,
+.home-tools-image {
+  object-fit: cover;
+  scale: 1.12;
+}
+
+.home-hero-image {
+  object-position: 50% 26%;
+}
+
+.home-tools {
+  padding-block: clamp(48px, 6vw, 88px);
+  scroll-margin-top: 68px;
+}
+
+.home-tools:focus {
+  outline: none;
+}
+
+.home-tools-heading {
+  margin-bottom: 28px;
+}
+
+.home-section-title,
+.home-closing-copy h2 {
+  margin-top: 9px;
+  font-size: clamp(2rem, 4.5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.06em;
+}
+
+.home-tools-layout {
+  display: grid;
+  grid-template-columns: 0.95fr 1fr;
+  align-items: stretch;
+  gap: clamp(26px, 4.5vw, 68px);
+}
+
+.home-tools-visual {
+  min-height: 300px;
+  background: var(--color-soft-blue);
+}
+
+.home-tools-image {
+  object-position: 50% 55%;
+}
+
+.home-tool-list {
+  display: grid;
+  border-block: 1px solid var(--color-line-subtle);
+}
+
+.home-tool-list li {
+  scroll-margin-top: 80px;
+}
+
+.home-tool-list li + li {
+  border-top: 1px solid var(--color-line-subtle);
+}
+
+.home-tool {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  height: 100%;
+  padding: 16px 12px 16px 0;
+  transition: background-color 180ms ease;
+}
+
+.home-tool:hover {
+  background: var(--color-surface-subtle);
+}
+
+.home-tool-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--color-electric-blue);
+  background: var(--color-soft-blue);
+}
+
+.home-tool-text {
+  display: grid;
+  gap: 4px;
+}
+
+.home-tool-title {
+  font-size: clamp(1.2rem, 2.05vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.home-tool-description {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.home-tool-arrow {
+  color: var(--color-electric-blue);
+}
+
+.home-closing {
+  padding-bottom: clamp(48px, 6.5vw, 92px);
+  scroll-margin-top: 80px;
+}
+
+.home-closing-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  padding: clamp(26px, 5vw, 64px);
+  border-radius: 16px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 100% 110%, var(--color-deep-blue), transparent 64%),
+    var(--color-dark);
+  scroll-margin-top: 80px;
+}
+
+.home-closing-copy h2 {
+  margin-top: 0;
+}
+
+.home-closing-copy p {
+  margin-top: 12px;
+  color: var(--color-text-inverse-muted);
+  line-height: 1.55;
+}
+
+.home-closing-inner .home-primary:focus-visible {
+  outline-color: white;
+}
+
+.home-tools-layout:focus-within,
+.home-closing-inner:focus-within,
+.home-hero-actions:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (max-width: 900px) {
+  .home-tool {
+    padding-right: 4px;
+  }
+
+  .home-tool-icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-shell {
+    width: calc(100% - 40px);
+  }
+
+  .home-hero-layout,
+  .home-tools-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-hero-layout {
+    gap: 28px;
+  }
+
+  .home-title {
+    font-size: clamp(3.5rem, 12vw, 5.5rem);
+  }
+
+  .home-hero-visual {
+    aspect-ratio: 1.35;
+  }
+
+  .home-hero-image {
+    object-position: 50% 15%;
+  }
+
+  .home-hero-actions {
+    gap: 8px 12px;
+  }
+
+  .home-hero-actions .home-primary,
+  .home-jump {
+    gap: 8px;
+    font-size: 0.83rem;
+  }
+
+  .home-hero-actions .home-primary {
+    padding-inline: 14px;
+  }
+
+  .home-tools-visual {
+    aspect-ratio: 1.65;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 374px) {
+  .home-title {
+    font-size: clamp(2.9rem, 14vw, 3.5rem);
+  }
+}
