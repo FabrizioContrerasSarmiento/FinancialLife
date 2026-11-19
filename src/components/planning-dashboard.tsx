@@ -25,6 +25,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+const NEW_GOAL_HREF = "/planificador?tipo=GENERAL";
+
 function formatRelativeTime(isoString: string): string {
   if (!isoString) return "";
   try {
@@ -199,7 +201,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <Link href="/planificador">
+              <Link href={NEW_GOAL_HREF}>
                 <span className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold bg-hot-orange text-white">
                   <Plus className="w-3.5 h-3.5 mr-1" />
                   <span>Nuevo objetivo</span>
@@ -312,7 +314,7 @@ export default function DashboardPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Link href="/planificador">
+                <Link href={NEW_GOAL_HREF}>
                   <span className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold bg-hot-orange text-white">
                     <span>Crear objetivo</span>
                     <ArrowRight className="w-4 h-4 ml-1.5" />
@@ -347,7 +349,7 @@ export default function DashboardPage() {
                       </h2>
                     </div>
                     <Link
-                      href="/planificador"
+                      href={NEW_GOAL_HREF}
                       className="font-mono text-xs text-electric-blue hover:underline font-semibold flex items-center gap-1"
                     >
                       <span>Nuevo</span>
@@ -359,7 +361,7 @@ export default function DashboardPage() {
                     <div className="py-6 text-center text-xs text-text-muted">
                       No tenés objetivos activos en este momento.{" "}
                       <Link
-                        href="/planificador"
+                        href={NEW_GOAL_HREF}
                         className="text-electric-blue font-semibold hover:underline"
                       >
                         Crear nuevo objetivo →
@@ -586,7 +588,7 @@ export default function DashboardPage() {
                   </h3>
                   <div className="grid grid-cols-1 gap-2">
                     <Link
-                      href="/planificador"
+                      href={NEW_GOAL_HREF}
                       className="p-2.5 rounded-xs border border-line-subtle hover:border-electric-blue transition-colors flex items-center justify-between group"
                     >
                       <span className="font-sans text-xs font-semibold text-dark group-hover:text-electric-blue">
