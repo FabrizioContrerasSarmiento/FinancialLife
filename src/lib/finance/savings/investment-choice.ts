@@ -16,3 +16,11 @@ export function annualRateForSavings(
 ): number {
   return isInvesting ? annualRate : 0;
 }
+
+export function withoutInvestmentChoice<T extends { isInvesting?: boolean }>(
+  value: T,
+): Omit<T, "isInvesting"> {
+  const { isInvesting, ...compatibleValue } = value;
+  void isInvesting;
+  return compatibleValue;
+}

@@ -7,6 +7,7 @@ import type { Budget } from "@/lib/budget/types";
 import type { BacktestingConfig } from "@/lib/backtesting/types";
 import { deleteBacktest } from "@/lib/backtesting/storage";
 import { calculateGoalTracking } from "@/lib/goals/tracking";
+import { withoutInvestmentChoice } from "@/lib/finance/savings/investment-choice";
 function own(kind: string, expectedUid?: string) { const {auth,db}=getFirebaseServices(); if (!auth.currentUser || (expectedUid !== undefined && auth.currentUser.uid !== expectedUid)) throw new Error("Iniciá sesión para acceder a tus planes."); return collection(db,"users",auth.currentUser.uid,kind); }
 function iso(v: Timestamp | undefined) { return v?.toDate?.().toISOString() ?? ""; }
 function unpack(id: string, d: DocumentData) { return { ...d,id,createdAt:iso(d.createdAt),updatedAt:iso(d.updatedAt) }; }
@@ -32,7 +33,11 @@ class PersistenceService {
  }
  getGoals() { return list<GoalResponse>("goals",this.uid); }
  getGoal(id:string) { return get<GoalResponse>("goals",id,this.uid); }
- private saveGoal(v:GoalRequest,id?:string) { validateGoal(v); return save<GoalResponse>("goals",{...v,selectedType:v.selectedType??"GENERAL",currentAmount:v.currentAmount??0,targetMonths:v.targetMonths??Math.round(v.deadlineYears*12),status:v.status??"ACTIVO"},id,this.uid); }
+ private saveGoal(v:GoalRequest,id?:string) {
+  validateGoal(v);
+  const compatibleGoal = withoutInvestmentChoice(v);
+  return save<GoalResponse>("goals",{...compatibleGoal,selectedType:v.selectedType??"GENERAL",currentAmount:v.currentAmount??0,targetMonths:v.targetMonths??Math.round(v.deadlineYears*12),status:v.status??"ACTIVO"},id,this.uid);
+ }
  async createGoal(v:GoalRequest) { return this.saveGoal({...v,status:(v.currentAmount??0)>=v.targetAmount?"COMPLETADO":(v.status??"ACTIVO")}); }
  async updateGoal(id:string,v:GoalRequest) { const previous=await this.getGoal(id); if(previous.currency !== v.currency) throw new Error("Para cambiar la moneda, creá un nuevo objetivo. Los aportes conservan su moneda original."); await this.saveGoal({...v,status:v.status??previous.status},id); await this.syncGoalStatus(id); return this.getGoal(id); }
  deleteGoal(id:string) { return remove("goals",id,"contributions",this.uid); }
@@ -93,7 +98,10 @@ class PersistenceService {
  deleteBudget(id:string) { return remove("budgets",id,"entries",this.uid); }
  getProjections() { return list<ProjectionResponse>("projections",this.uid); }
  getProjection(id:string) { return get<ProjectionResponse>("projections",id,this.uid); }
- private saveProjection(v:ProjectionRequest,id?:string) { validateProjection(v); return save<ProjectionResponse>("projections",v,id,this.uid); }
+ private saveProjection(v:ProjectionRequest,id?:string) {
+  validateProjection(v);
+  return save<ProjectionResponse>("projections",{...v,input:withoutInvestmentChoice(v.input)},id,this.uid);
+ }
  createProjection(v:ProjectionRequest) { return this.saveProjection(v); }
  updateProjection(id:string,v:ProjectionRequest) { return this.saveProjection(v,id); }
  deleteProjection(id:string) { return remove("projections",id,undefined,this.uid); }

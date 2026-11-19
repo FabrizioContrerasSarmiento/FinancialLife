@@ -10,7 +10,7 @@ const {calculateRetirementProjection}=require('../src/lib/projections/integratio
 const {validateGoal,validateBudget,validateProjection}=require('../src/lib/persistence/validation');
 const {Money}=require('../src/lib/finance/core/money');
 const {ExchangeRate,convertMoney}=require('../src/lib/currency/exchange-rate');
-const {resolveInvestmentChoice,annualRateForSavings}=require('../src/lib/finance/savings/investment-choice');
+const {resolveInvestmentChoice,annualRateForSavings,withoutInvestmentChoice}=require('../src/lib/finance/savings/investment-choice');
 const b={id:'test',name:'Test',currency:'USD',period:'MONTHLY',incomes:[{id:'1',name:'Ingreso',amount:12000,frequency:'YEARLY',category:'SALARY'}],expenses:[{id:'2',name:'Gasto',amount:400,frequency:'MONTHLY',category:'HOUSING',type:'FIXED'}],savings:[{id:'3',name:'Ahorro',amount:100,frequency:'MONTHLY',type:'GENERAL'}],goals:[]};
 const r=calculateBudget(b);
 assert.equal(r.totalIncome,1000);assert.equal(r.totalExpenses,400);assert.equal(r.availableMoney,500);assert.equal(normalizeToMonthly(1200,'QUARTERLY'),400);
@@ -32,6 +32,7 @@ assert.doesNotThrow(()=>validateProjection(request));assert.throws(()=>validateP
 assert.throws(()=>validateProjection({...request,input:{...input,contributionFrequency:'UNKNOWN'}}));
 assert.equal(resolveInvestmentChoice(undefined,7),true);assert.equal(resolveInvestmentChoice(undefined,0),false);assert.equal(resolveInvestmentChoice(false,7),false);
 assert.equal(annualRateForSavings(false,7),0);assert.equal(annualRateForSavings(true,7),7);
+assert.deepEqual(withoutInvestmentChoice({...input,isInvesting:false}),input);
 assert.doesNotThrow(()=>validateGoal({...goal,isInvesting:false}));assert.throws(()=>validateGoal({...goal,isInvesting:false,assumedReturnRate:7}));
 assert.doesNotThrow(()=>validateProjection({...request,input:{...input,isInvesting:false}}));assert.throws(()=>validateProjection({...request,input:{...input,isInvesting:false,expectedAnnualRate:7},assumedRate:7}));
-console.log('29 focused planning checks passed: budget periods, projection/retirement, investment choice compatibility, explicit FX and invalid inputs.');
+console.log('30 focused planning checks passed: budget periods, projection/retirement, investment choice compatibility, explicit FX and invalid inputs.');
